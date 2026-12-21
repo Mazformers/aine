@@ -54,3 +54,33 @@ test('questions answer the stone report and ring size, without GIA', async () =>
   assert.ok(html.includes('id="ring-size"'));
   assert.ok(!/GIA/.test(html));
 });
+
+import { readdir } from 'node:fs/promises';
+import { join, dirname, normalize } from 'node:path';
+import { existsSync } from 'node:fs';
+
+async function builtPages(dir = 'dist') {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) out.push(...await builtPages(p));
+    else if (e.name.endsWith('.html')) out.push(p);
+  }
+  return out;
+}
+
+test('site-wide rules hold on every page', async () => {
+  const files = await builtPages();
+  assert.ok(files.length >= 7);
+  for (const f of files) {
+    const html = await readFile(f, 'utf8');
+    for (const banned of ['Passenger Club', 'GIA', 'IGI', 'The Box']) assert.ok(!html.includes(banned), `${f} mentions ${banned}`);
+    if (/[\u0600-\u06FF]/.test(html)) assert.ok(html.includes('my eyes'), `${f} has untranslated Arabic`);
+    assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${f} h1 count`);
+    for (const img of html.match(/<img[^>]*>/g) || []) assert.match(img, /alt="[^"]+"/, `${f}: ${img}`);
+    for (const [, href] of html.matchAll(/href="([^"#?:]+)(?:[?#][^"]*)?"/g)) {
+      if (/^(https?|mailto)/.test(href) || href.startsWith('//')) continue;
+      assert.ok(existsSync(normalize(join(dirname(f), href))), `${f} links to missing ${href}`);
+    }
+  }
+});
