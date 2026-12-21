@@ -217,3 +217,41 @@ h1, h2, h3, p { margin: 0; }
   .spec > div { grid-template-columns: 96px minmax(0, 1fr); }
 }
 .also-text { display: flex; flex-direction: column; gap: 4px; }
+
+/* How it works, Questions */
+.page-head { max-width: 880px; }
+.page-head h1 { margin: 20px 0 24px; }
+.page-head .lede { color: var(--linen); max-width: 34em; }
+.process { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+.process li { display: grid; grid-template-columns: 80px 120px minmax(0, 1fr); grid-template-areas: "n w t" "n w d"; column-gap: 32px; padding: 36px 0; border-bottom: 1px solid rgba(154,114,96,.35); }
+.process .numeral { grid-area: n; }
+.process .muted-label { grid-area: w; margin: 8px 0 0; color: var(--stone); }
+.process h2 { grid-area: t; margin: 0 0 8px; }
+.process li > p:last-child { grid-area: d; margin: 0; color: var(--cocoa); font-size: 19px; line-height: 1.55; max-width: 36em; }
+.pay-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 64px; align-items: start; }
+.pay-grid h2 { margin: 16px 0; }
+.pay-grid .lede { color: var(--linen); }
+.pay-table { width: 100%; border-collapse: collapse; font-size: 18px; }
+.pay-table th, .pay-table td { text-align: left; padding: 16px 12px 16px 0; border-bottom: 1px solid var(--line-dark); vertical-align: top; }
+.pay-table thead th { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--gold); }
+.pay-table tbody th { font-weight: 400; }
+.pay-table td:nth-child(2) { font-family: var(--display); font-size: 22px; color: var(--gold); white-space: nowrap; }
+.includes ul { padding-left: 1.1em; font-size: 19px; line-height: 1.9; }
+.includes p { font-size: 19px; line-height: 1.6; color: var(--cocoa); }
+.qa-list { max-width: 880px; }
+.qa { border-bottom: 1px solid rgba(154,114,96,.35); }
+.qa summary { cursor: pointer; list-style: none; padding: 26px 40px 26px 0; position: relative; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: '+'; position: absolute; right: 4px; top: 22px; color: var(--gold); font-size: 30px; transition: transform .3s; }
+.qa[open] summary::after { transform: rotate(45deg); }
+.qa summary:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+.qa p { margin: 0 0 28px; max-width: 40em; font-size: 19px; line-height: 1.6; color: var(--cocoa); }
+.size-ways { margin: 48px 0 32px; }
+.size-ways p { color: var(--linen); font-size: 18px; line-height: 1.6; }
+.size-note { color: var(--gold); font-size: 20px; }
+@media (max-width: 760px) {
+  .process li { grid-template-columns: 48px minmax(0, 1fr); grid-template-areas: "n w" "n t" "n d"; column-gap: 16px; }
+  .pay-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .pay-table { font-size: 16px; }
+  .pay-table td:nth-child(2) { font-size: 19px; white-space: normal; }
+}

@@ -41,3 +41,16 @@ test('collection links both pieces', async () => {
   assert.ok(html.includes('href="pieces/debel.html"'));
   assert.ok(html.includes('href="pieces/rmeish.html"'));
 });
+
+test('how it works has the payment table', async () => {
+  const html = await page('how-it-works.html');
+  assert.match(html, /<table[\s\S]*50%[\s\S]*<\/table>/);
+  assert.ok(html.includes('id="payment"'));
+});
+
+test('questions answer the stone report and ring size, without GIA', async () => {
+  const html = await page('questions.html');
+  assert.ok(html.includes('Every stone comes with its own independent grading report.'));
+  assert.ok(html.includes('id="ring-size"'));
+  assert.ok(!/GIA/.test(html));
+});
