@@ -26,3 +26,18 @@ test('home offers ten shapes into the builder', async () => {
 test('home explains the name', async () => {
   assert.ok((await page('index.html')).includes('Ayouni · my eyes'));
 });
+
+for (const piece of ['debel', 'rmeish']) {
+  test(`${piece} page has photo slots, a preset link and the grading line`, async () => {
+    const html = await page(`pieces/${piece}.html`);
+    assert.equal((html.match(/class="slot"/g) || []).length, 4);
+    assert.ok(html.includes('href="../design.html?shape='));
+    assert.ok(html.includes('Every stone comes with its own independent grading report.'));
+  });
+}
+
+test('collection links both pieces', async () => {
+  const html = await page('collection.html');
+  assert.ok(html.includes('href="pieces/debel.html"'));
+  assert.ok(html.includes('href="pieces/rmeish.html"'));
+});
