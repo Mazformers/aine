@@ -65,6 +65,12 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     const flash = state.flash ? `<p class="flash" role="status">${esc(state.flash)}</p>` : '';
     root.innerHTML = `<div class="shell">${renderNav({ route: state.route, member: state.member, members: s.members, online: !s.offline, syncedAt: s.syncedAt })}
       <main class="main" id="main">${banner}${flash}${screen()}</main></div>`;
+    if (s.offline || !isOnline()) {
+      root.querySelectorAll('[data-write]').forEach((el) => {
+        if (el.tagName === 'A') { el.setAttribute('aria-disabled', 'true'); el.setAttribute('tabindex', '-1'); }
+        else el.disabled = true;
+      });
+    }
     if (state.route.name === 'board') attachDrag(root, (id, to) => act(() => data.moveStage(id, to)));
     state.flash = '';
   }
