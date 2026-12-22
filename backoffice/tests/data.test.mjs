@@ -114,3 +114,13 @@ test('signing out empties the copy', async () => {
   await data.signOutClear();
   assert.equal(await cache.read(), null);
 });
+
+test('the offline copy remembers whose it is, so the app opens offline after sign-in has lapsed', async () => {
+  const { data, cache } = setup();
+  assert.equal(await data.cachedIdentity(), null);
+  await data.load();
+  assert.equal((await cache.read()).me, 'you@aine.test');
+  assert.equal(await data.cachedIdentity(), 'you@aine.test');
+  await data.signOutClear();
+  assert.equal(await data.cachedIdentity(), null);
+});

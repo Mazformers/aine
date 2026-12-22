@@ -49,9 +49,10 @@
 
   const offline = new URLSearchParams(location.search).has('offline');
   const client = fakeClient({ members, enquiries, history });
-  client.auth = { getSession: async () => ({ data: { session: { user: { email: 'you@aine.test' } } } }), onAuthStateChange() {} };
+  const lapsed = new URLSearchParams(location.search).has('lapsed');
+  client.auth = { getSession: async () => ({ data: { session: lapsed ? null : { user: { email: 'you@aine.test' } } } }), onAuthStateChange() {} };
   const cache = createCache('memory');
-  await cache.write({ records: enquiries, histories: history, members, syncedAt: new Date(now.getTime() - 3600000).toISOString() });
+  await cache.write({ records: enquiries, histories: history, members, syncedAt: new Date(now.getTime() - 3600000).toISOString(), me: 'you@aine.test' });
   const storage = { getItem: () => ago(1), setItem() {} };
   start({ root: document.getElementById('app'), client, cache, isOnline: () => !offline, now: () => now, storage, configured: true });
 </script>

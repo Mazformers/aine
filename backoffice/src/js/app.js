@@ -87,9 +87,12 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
 
   async function boot() {
     if (!configured) { root.innerHTML = renderNotConfigured(); return; }
-    const session = await auth.session(); // read from the device, so it works offline too
-    if (!session) { root.innerHTML = renderSignIn(state.signin); return; }
-    state.me = session.user.email;
+    // The session is read from the device. Offline, an expired one cannot be renewed, so fall back to
+    // whoever the offline copy belongs to: the screens open read-only and nothing can be written.
+    const session = await auth.session().catch(() => null);
+    const offlineMe = !session && !isOnline() ? await data.cachedIdentity() : null;
+    if (!session && !offlineMe) { root.innerHTML = isOnline() ? renderSignIn(state.signin) : renderOfflineEmpty(); return; }
+    state.me = session ? session.user.email : offlineMe;
     try {
       state.snapshot = await data.load();
     } catch (err) {

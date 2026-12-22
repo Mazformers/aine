@@ -34,7 +34,7 @@ export function createData({ client, cache, isOnline, actor, now = () => new Dat
         must(client.from('history').select('*').order('at', { ascending: true })),
         must(client.from('members').select('*')),
       ]);
-      const snapshot = { records, histories, members, syncedAt: stamp() };
+      const snapshot = { records, histories, members, syncedAt: stamp(), me: actor() };
       await cache.write(snapshot);
       return { ...snapshot, offline: false };
     } catch (err) {
@@ -87,5 +87,6 @@ export function createData({ client, cache, isOnline, actor, now = () => new Dat
       await history(id, 'payment', `${kind === 'deposit' ? 'Deposit' : 'Balance'} of ${formatCents(cents)} paid on ${on}.`);
     }),
     signOutClear: () => cache.clear(),
+    cachedIdentity: async () => (await cache.read())?.me ?? null,
   };
 }
