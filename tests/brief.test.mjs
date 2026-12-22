@@ -60,7 +60,7 @@ test('briefs also go to the back office once it is set up', async () => {
   const [url, opts] = seen.find(([u]) => u.includes('supabase'));
   assert.equal(url, 'https://abc.supabase.co/rest/v1/rpc/submit_brief');
   assert.equal(opts.headers.apikey, 'anon-123');
-  assert.equal(opts.headers.Authorization, 'Bearer anon-123');
+  assert.equal(opts.headers.Authorization, undefined, 'publishable keys go in the apikey header only');
   assert.deepEqual(JSON.parse(opts.body), { payload: { name: 'Sam', email: 'sam@x.test', shape: 'Oval' } });
 });
 

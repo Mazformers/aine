@@ -99,3 +99,9 @@ test('submit_brief cuts long fields', async () => {
   assert.equal(e.notes.length, 1000);
   assert.equal(e.shape.length, 200);
 });
+
+test('every function pins its search path', async () => {
+  const { rows } = await db.query(`select p.proname, p.proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'`);
+  assert.ok(rows.length >= 3);
+  for (const r of rows) assert.ok((r.proconfig ?? []).some((c) => c.startsWith('search_path=')), `${r.proname} has no fixed search_path`);
+});

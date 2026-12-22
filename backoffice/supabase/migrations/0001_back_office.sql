@@ -51,7 +51,7 @@ create table public.history (
 
 create index history_enquiry_idx on public.history (enquiry_id, at desc);
 
-create function public.touch_updated_at() returns trigger language plpgsql as $$
+create function public.touch_updated_at() returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
   return new;

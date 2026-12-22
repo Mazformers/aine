@@ -10,7 +10,7 @@ const frame = (inner) => `<section class="gate">
 export function renderSignIn({ sent = false, email = '', error = '' } = {}) {
   if (sent) {
     return frame(`<h1 class="display">Check your email.</h1>
-    <p class="gate-line">We sent a code to ${esc(email)}. Type it here, or open the link in the email on this device.</p>
+    <p class="gate-line">We sent a code to ${esc(email)}. Type it here to sign in.</p>
     <form class="gate-form" data-form="code" novalidate>
       <label for="signin-code">Sign-in code</label>
       <input id="signin-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>

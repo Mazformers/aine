@@ -57,7 +57,7 @@ export function createSender(fetchImpl = (...a) => fetch(...a), { supabaseUrl = 
         const payload = Object.fromEntries(Object.entries(fields).filter(([k]) => !k.startsWith('_')));
         requests.push(post(fetchImpl, `${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/submit_brief`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+          headers: { 'Content-Type': 'application/json', apikey: anonKey },
           body: JSON.stringify({ payload }),
         }));
       }
