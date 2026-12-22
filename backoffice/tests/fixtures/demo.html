@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AÏNE back office, demo with sample data</title>
+<link rel="stylesheet" href="../../src/css/app.css">
+</head>
+<body>
+<div id="app"></div>
+<script>window.AINE_NO_AUTOSTART = true;</script>
+<script type="module">
+  // Sample data only. Never loaded into the real back office.
+  import { start } from '../../src/js/app.js';
+  import { createCache } from '../../src/js/cache.js';
+  import { fakeClient } from '../fake-client.mjs';
+
+  const now = new Date('2026-12-22T00:30:00Z');
+  const ago = (d) => new Date(now.getTime() - d * 86400000).toISOString();
+  const members = [
+    { email: 'you@aine.test', name: 'You', initials: 'YO' },
+    { email: 'partner@aine.test', name: 'Partner', initials: 'PA' },
+    { email: 'marketing@aine.test', name: 'Marketing', initials: 'MK' },
+  ];
+  const e = (o) => ({ source: 'website', created_at: ago(3), ...o });
+  const enquiries = [
+    e({ id: 'sam', client_name: 'Sam Haddad', stage: 'enquiry', created_at: ago(0.4), shape: 'Oval', setting: 'Hidden halo', metal: '18K yellow gold', guide_range: '$6,950 to $9,600 AUD', owner_email: 'you@aine.test', segment: 'A' }),
+    e({ id: 'carter', client_name: 'J. Carter', source: 'instagram', stage: 'enquiry', created_at: ago(1.2), owner_email: 'marketing@aine.test', segment: 'B' }),
+    e({ id: 'mia', client_name: 'Mia Rahme', stage: 'enquiry', created_at: ago(2), last_contact_at: ago(1), shape: 'Pear', setting: 'Solitaire', metal: 'Platinum', guide_range: '$4,200 to $5,100 AUD', owner_email: 'you@aine.test', segment: 'A' }),
+    e({ id: 'lena', client_name: 'Lena Moussa', source: 'instagram', stage: 'replied', created_at: ago(8), last_contact_at: ago(2), notes: 'Bracelet like Rmeish', quote_cents: 370000, owner_email: 'you@aine.test', segment: 'C', next_step: 'Check a March date with the maker', next_step_owner: 'you@aine.test', next_step_due: '2026-12-22' }),
+    e({ id: 'ahmad', client_name: 'Ahmad & Rose', source: 'referral', stage: 'replied', created_at: ago(9), last_contact_at: ago(3), shape: 'Round', setting: 'Three stone', metal: '18K white gold', owner_email: 'partner@aine.test', segment: 'B' }),
+    e({ id: 'priya', client_name: 'Priya & Tom', stage: 'render', created_at: ago(11), last_contact_at: ago(6), shape: 'Emerald', size: '1.5 to 2 carats', setting: 'Three stone', band: 'Plain', metal: 'Platinum', guide_range: '$6,950 to $9,600 AUD', wears_now: 'Thin white gold, never takes off a signet', occasion_date: 'Proposing in Kyoto, late March', quote_cents: 790000, maker_cost_cents: 214000, owner_email: 'partner@aine.test', segment: 'B', next_step: 'Render sent 6 days ago with no reply. Send the gentle follow-up.', next_step_owner: 'partner@aine.test', next_step_due: '2026-12-22' }),
+    e({ id: 'dana', client_name: 'Dana Ellis', stage: 'render', created_at: ago(7), last_contact_at: ago(1), shape: 'Cushion', setting: 'Halo', metal: '14K rose gold', quote_cents: 465000, owner_email: 'you@aine.test', segment: 'A' }),
+    e({ id: 'karim', client_name: 'Karim Saab', source: 'referral', stage: 'approved', created_at: ago(20), last_contact_at: ago(0.5), shape: 'Oval', setting: 'Solitaire', metal: '18K yellow gold', quote_cents: 520000, deposit_cents: 260000, deposit_paid_on: '2026-12-21', maker_cost_cents: 128000, owner_email: 'partner@aine.test', segment: 'A' }),
+    e({ id: 'noor', client_name: 'Noor Khalil', stage: 'maker', created_at: ago(30), last_contact_at: ago(4), shape: 'Round', setting: 'Solitaire', metal: '14K white gold', quote_cents: 410000, maker_cost_cents: 96000, maker_ref: 'AN-0142', maker_sent_on: '2026-12-08', maker_due_on: '2027-01-14', owner_email: 'partner@aine.test', segment: 'C' }),
+    e({ id: 'hana', client_name: 'Hana Fares', source: 'instagram', stage: 'maker', created_at: ago(26), last_contact_at: ago(2), shape: 'Marquise', setting: 'Solitaire', metal: '18K yellow gold', quote_cents: 380000, maker_due_on: '2027-01-21', owner_email: 'you@aine.test', segment: 'B' }),
+    e({ id: 'omar', client_name: 'Omar Aziz', stage: 'balance', created_at: ago(45), last_contact_at: ago(1), shape: 'Asscher', setting: 'Halo', metal: '18K white gold', quote_cents: 690000, owner_email: 'partner@aine.test', segment: 'C' }),
+    e({ id: 'grace', client_name: 'Grace Lim', source: 'referral', stage: 'delivered', created_at: ago(60), last_contact_at: ago(4), shape: 'Oval', setting: 'Solitaire', band: 'Pavé', quote_cents: 450000, maker_cost_cents: 110000, owner_email: 'you@aine.test', segment: 'A' }),
+    e({ id: 'gone', client_name: 'Tess Morgan', source: 'pinterest', stage: 'closed', closed_reason: 'Chose a mined stone elsewhere', created_at: ago(40), updated_at: ago(10) }),
+  ];
+  const history = [
+    { id: 'h1', enquiry_id: 'priya', at: ago(11), kind: 'created', actor: 'website', body: 'Brief received from the website.' },
+    { id: 'h2', enquiry_id: 'priya', at: ago(10), kind: 'stage', actor: 'marketing@aine.test', body: 'Marked Segment B: comparing two other bespoke jewellers.' },
+    { id: 'h3', enquiry_id: 'priya', at: ago(10), kind: 'contact', actor: 'you@aine.test', body: 'First reply: recommended an emerald three stone and explained the guide range.' },
+    { id: 'h4', enquiry_id: 'priya', at: ago(8), kind: 'contact', actor: 'partner@aine.test', body: 'Call, 25 minutes. Prefers platinum to match the signet. Budget around $8,000.' },
+    { id: 'h5', enquiry_id: 'priya', at: ago(6), kind: 'stage', actor: 'partner@aine.test', body: 'Moved to Render' },
+    { id: 'h6', enquiry_id: 'karim', at: ago(1), kind: 'stage', actor: 'partner@aine.test', body: 'Moved to Approved' },
+  ];
+
+  const offline = new URLSearchParams(location.search).has('offline');
+  const client = fakeClient({ members, enquiries, history });
+  client.auth = { getSession: async () => ({ data: { session: { user: { email: 'you@aine.test' } } } }), onAuthStateChange() {} };
+  const cache = createCache('memory');
+  await cache.write({ records: enquiries, histories: history, members, syncedAt: new Date(now.getTime() - 3600000).toISOString() });
+  const storage = { getItem: () => ago(1), setItem() {} };
+  start({ root: document.getElementById('app'), client, cache, isOnline: () => !offline, now: () => now, storage, configured: true });
+</script>
+</body>
+</html>

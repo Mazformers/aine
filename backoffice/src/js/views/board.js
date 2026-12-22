@@ -53,6 +53,6 @@ export function renderBoard({ records, members, now, filter = 'all', me }) {
       </div>
     </header>
     <div class="board-scroll"><div class="board">${columns}</div></div>
-    <p class="small-note">Drag a card to another column, or use its Move to menu. Cards turn rust after 5 days without contact.</p>
+    <p class="small-note">Drag a card to another column, or use the Move to menu on each card. Cards turn rust after 5 days without contact.</p>
   </section>`;
 }

@@ -25,9 +25,9 @@ export function ringDrawing({ shape, setting } = {}) {
     ? `<circle class="draw" pathLength="1" cx="140" cy="128" r="18" style="animation-delay:1s"></circle>
        <circle class="draw" pathLength="1" cx="260" cy="128" r="18" style="animation-delay:1.1s"></circle>`
     : '';
-  return `<svg class="ring" viewBox="96 56 208 260" role="img" aria-label="Line drawing of the ring: ${esc(desc)}" fill="none" stroke="currentColor" stroke-width="1.4">
-      <ellipse class="draw" pathLength="1" cx="200" cy="244" rx="88" ry="64"></ellipse>
-      <ellipse class="draw" pathLength="1" cx="200" cy="244" rx="77" ry="54" style="animation-delay:.2s"></ellipse>
+  return `<svg class="ring" viewBox="96 56 208 240" role="img" aria-label="Line drawing of the ring: ${esc(desc)}" fill="none" stroke="currentColor" stroke-width="1.4">
+      <ellipse class="draw" pathLength="1" cx="200" cy="228" rx="88" ry="62"></ellipse>
+      <ellipse class="draw" pathLength="1" cx="200" cy="228" rx="77" ry="52" style="animation-delay:.2s"></ellipse>
       <path class="draw" pathLength="1" d="${stone}" style="animation-delay:.5s"></path>
       ${sides}
     </svg>`;
