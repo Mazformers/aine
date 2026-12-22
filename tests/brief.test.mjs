@@ -48,3 +48,45 @@ test('pressing send twice sends once', async () => {
   assert.equal(calls, 1);
   assert.equal(sender.sending, false);
 });
+
+const SB = { supabaseUrl: 'https://abc.supabase.co', anonKey: 'anon-123' };
+const fields = { _subject: 'New AÏNE brief from Sam', name: 'Sam', email: 'sam@x.test', shape: 'Oval', _template: 'table', _captcha: 'false' };
+
+test('briefs also go to the back office once it is set up', async () => {
+  const seen = [];
+  const sender = createSender((url, opts) => { seen.push([url, opts]); return Promise.resolve({ ok: true }); }, SB);
+  assert.deepEqual(await sender.send(fields), { ok: true });
+  assert.equal(seen.length, 2);
+  const [url, opts] = seen.find(([u]) => u.includes('supabase'));
+  assert.equal(url, 'https://abc.supabase.co/rest/v1/rpc/submit_brief');
+  assert.equal(opts.headers.apikey, 'anon-123');
+  assert.equal(opts.headers.Authorization, 'Bearer anon-123');
+  assert.deepEqual(JSON.parse(opts.body), { payload: { name: 'Sam', email: 'sam@x.test', shape: 'Oval' } });
+});
+
+test('the back office is skipped while its address is a placeholder', async () => {
+  const seen = [];
+  const sender = createSender((url) => { seen.push(url); return Promise.resolve({ ok: true }); });
+  await sender.send(fields);
+  assert.equal(seen.length, 1);
+  assert.ok(seen[0].includes('formsubmit'));
+});
+
+test('one of the two arriving is enough', async () => {
+  const emailDown = createSender((url) => Promise.resolve({ ok: url.includes('supabase') }), SB);
+  assert.deepEqual(await emailDown.send(fields), { ok: true });
+  const bothDown = createSender(() => Promise.reject(new Error('offline')), SB);
+  assert.deepEqual(await bothDown.send(fields), { ok: false, error: SEND_ERROR });
+});
+
+test('pressing send twice still sends each once', async () => {
+  let calls = 0;
+  let release = [];
+  const sender = createSender(() => { calls++; return new Promise((r) => { release.push(r); }); }, SB);
+  const a = sender.send(fields);
+  const b = sender.send(fields);
+  assert.equal(a, b);
+  assert.equal(calls, 2);
+  release.forEach((r) => r({ ok: true }));
+  assert.deepEqual(await a, { ok: true });
+});
