@@ -154,6 +154,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'sign-out': auth.signOut().then(() => { state.snapshot = null; state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); }); break;
       case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
       case 'sync': act(() => data.load()); break;
+      case 'focus-contact': { const f = root.querySelector('#contact-note'); f?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); f?.focus({ preventScroll: true }); break; }
     }
   });
 

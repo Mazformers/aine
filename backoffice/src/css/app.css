@@ -176,3 +176,78 @@ input, textarea, select { font-family: var(--body); font-size: 18px; color: var(
 .card-move select { margin-top: 10px; width: 100%; min-height: 40px; padding: 6px 8px; background: transparent; border: 1px solid var(--hair); font-size: 15px; color: var(--cocoa); }
 @media (hover: hover) and (pointer: fine) { .card-move select { opacity: 0; transition: opacity .2s; } .card:hover .card-move select, .card:focus-within .card-move select { opacity: 1; } }
 @media (max-width: 880px) { .board { grid-template-columns: repeat(7, 78vw); } .column { min-height: 360px; } }
+
+/* Client record */
+.client-head { background: var(--deep); color: var(--cream); padding: 44px clamp(20px, 4vw, 56px); display: flex; flex-wrap: wrap; gap: 24px 32px; align-items: center; }
+.client-intro { flex: 1 1 420px; min-width: 0; }
+.crumb { color: var(--linen); font-size: 12px; font-weight: 700; letter-spacing: .28em; text-transform: uppercase; text-decoration: none; }
+.client-head h1 { margin: 12px 0 6px; overflow-wrap: anywhere; }
+.client-facts { margin: 0; font-size: 21px; color: var(--linen); }
+.client-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.client-ring { flex: none; color: var(--cream); }
+.ring { width: 220px; height: auto; display: block; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 0; animation: draw 2.2s cubic-bezier(.4,0,.2,1) both; }
+.stage-line { padding: 32px clamp(20px, 4vw, 56px) 8px; }
+.stage-track { position: relative; height: 2px; background: var(--hair); margin: 6px 7px 0; }
+.track { position: absolute; left: 0; top: 0; height: 2px; background: var(--black); transform-origin: left; animation: grow 1.6s cubic-bezier(.2,.7,.2,1) .3s both; }
+.stage-steps { list-style: none; margin: -8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); font-size: 15px; color: var(--cocoa); }
+.stage-steps li { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.stage-steps li:first-child { align-items: flex-start; text-align: left; }
+.stage-steps li:last-child { align-items: flex-end; text-align: right; }
+.stage-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--black); background: var(--cream); box-sizing: border-box; }
+.stage-steps .done { color: var(--black); }
+.stage-steps .done .stage-dot { background: var(--black); }
+.stage-steps .here { color: var(--black); font-weight: 700; }
+.stage-steps .here .stage-dot { background: var(--gold); }
+.client-body { padding: 28px clamp(20px, 4vw, 56px) 64px; display: flex; flex-wrap: wrap; gap: 40px; }
+.client-main { flex: 3 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+.client-side { flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.next-step { background: var(--black); color: var(--cream); padding: 22px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+.next-step .label { color: var(--gold); }
+.next-text { margin: 6px 0 0; font-size: 21px; }
+.next-due { font-size: 16px; color: var(--linen); }
+.section-rule { padding-bottom: 12px; border-bottom: 1px solid var(--black); margin-bottom: 16px; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 12px; }
+.inline-form .field { flex: 1 1 260px; }
+.inline-form .offline-note { flex-basis: 100%; }
+.hist-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 28px; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--hair); }
+.hist-date { font-size: 15px; color: var(--cocoa); }
+.hist-kind { display: block; font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--cocoa); }
+.hist-body { display: block; font-size: 18px; color: var(--line-dark); overflow-wrap: anywhere; }
+.note-form { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; align-items: flex-start; }
+.note-form .field { width: 100%; }
+.panel { border: 1px solid var(--hair); padding: 24px; }
+.panel-linen { background: var(--linen); border-color: var(--linen); }
+.panel .display-s { font-size: 28px; margin-bottom: 12px; }
+details.panel summary { cursor: pointer; list-style: none; margin: 0; }
+details.panel summary::-webkit-details-marker { display: none; }
+details.panel summary::after { content: '+'; float: right; color: var(--cocoa); }
+details[open].panel summary::after { content: '−'; }
+details.panel form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; align-items: stretch; }
+.facts { margin: 0; display: grid; grid-template-columns: 110px minmax(0, 1fr); row-gap: 10px; column-gap: 14px; font-size: 17px; }
+.facts dt { color: var(--cocoa); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.pay-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 20px; align-items: end; }
+.pay-form .btn, .pay-form .offline-note { grid-column: 1 / -1; }
+
+/* New enquiry and closed */
+.page-form { max-width: 980px; }
+.new-form { display: flex; flex-direction: column; gap: 28px; }
+.new-form fieldset { border: 0; border-top: 1px solid var(--black); margin: 0; padding: 18px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.new-form legend { padding: 0 12px 0 0; }
+.field-wide { grid-column: 1 / -1; }
+.form-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.closed-list { border-top: 1px solid var(--black); }
+.closed-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; gap: 18px; padding: 18px 8px; border-bottom: 1px solid var(--hair); text-decoration: none; color: var(--black); align-items: baseline; }
+.closed-row:hover { background: var(--linen); }
+
+@media (max-width: 880px) {
+  .client-head { padding-top: 32px; }
+  .ring { width: 150px; }
+  .stage-steps { font-size: 12px; }
+  .stage-steps li:not(.here) { font-size: 0; }
+  .stage-steps li:first-child:not(.here), .stage-steps li:last-child:not(.here) { font-size: 12px; }
+  .new-form fieldset { grid-template-columns: minmax(0, 1fr); }
+  .pay-form { grid-template-columns: minmax(0, 1fr); }
+  .closed-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
