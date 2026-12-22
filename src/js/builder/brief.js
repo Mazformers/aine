@@ -1,4 +1,4 @@
-import { BRIEF_ENDPOINT } from '../config.js';
+import { BRIEF_ENDPOINT, SUPABASE_URL, SUPABASE_ANON_KEY } from '../config.js';
 import { CHOICE_KEYS, labelFor } from './options.js';
 import { formatRange } from './price.js';
 
@@ -30,26 +30,39 @@ export function buildBrief({ selection = {}, about = {}, range }) {
 // FormSubmit answers JSON on its /ajax/ path.
 const AJAX_ENDPOINT = BRIEF_ENDPOINT.replace('formsubmit.co/', 'formsubmit.co/ajax/');
 
-export function createSender(fetchImpl = (...a) => fetch(...a)) {
+function post(fetchImpl, url, init) {
+  try {
+    return Promise.resolve(fetchImpl(url, init)).then((res) => Boolean(res && res.ok), () => false);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
+const isPlaceholder = (url, key) => !url || url.includes('YOUR-PROJECT') || !key || key === 'YOUR-ANON-KEY';
+
+export function createSender(fetchImpl = (...a) => fetch(...a), { supabaseUrl = SUPABASE_URL, anonKey = SUPABASE_ANON_KEY } = {}) {
   let inFlight = null;
+  const backOffice = !isPlaceholder(supabaseUrl, anonKey);
   const sender = {
     sending: false,
     send(fields) {
       if (inFlight) return inFlight;
       sender.sending = true;
-      let request;
-      try {
-        request = Promise.resolve(fetchImpl(AJAX_ENDPOINT, {
+      const requests = [post(fetchImpl, AJAX_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(fields),
+      })];
+      if (backOffice) {
+        const payload = Object.fromEntries(Object.entries(fields).filter(([k]) => !k.startsWith('_')));
+        requests.push(post(fetchImpl, `${supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/submit_brief`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(fields),
+          headers: { 'Content-Type': 'application/json', apikey: anonKey },
+          body: JSON.stringify({ payload }),
         }));
-      } catch (e) {
-        request = Promise.reject(e);
       }
-      inFlight = request
-        .then((res) => (res && res.ok ? { ok: true } : { ok: false, error: SEND_ERROR }))
-        .catch(() => ({ ok: false, error: SEND_ERROR }))
+      inFlight = Promise.all(requests)
+        .then((oks) => (oks.some(Boolean) ? { ok: true } : { ok: false, error: SEND_ERROR }))
         .finally(() => { sender.sending = false; inFlight = null; });
       return inFlight;
     },

@@ -1,0 +1,197 @@
+// Starts the back office: sign-in, the member check, offline state, and the screens.
+import { SUPABASE_URL, SUPABASE_ANON_KEY, isConfigured } from './config.js';
+import { createAuth } from './auth.js';
+import { createCache } from './cache.js';
+import { createData, OfflineError, OfflineEmptyError } from './data.js';
+import { parseRoute } from './router.js';
+import { parseBrief } from './brief-parse.js';
+import { esc } from './html.js';
+import { renderSignIn, renderNoAccess, renderNotConfigured, renderOfflineEmpty } from './views/signin.js';
+import { renderNav } from './views/nav.js';
+import { renderToday } from './views/today.js';
+import { renderBoard, attachDrag } from './views/board.js';
+import { renderClient } from './views/client.js';
+import { renderNew } from './views/new.js';
+import { renderClosed } from './views/closed.js';
+
+const LAST_VISIT = 'aine.lastVisit';
+
+function readLastVisit(storage) {
+  try { return storage.getItem(LAST_VISIT); } catch { return null; }
+}
+function writeLastVisit(storage, iso) {
+  try { storage.setItem(LAST_VISIT, iso); } catch { /* private mode: the glow just shows every time */ }
+}
+
+export function start({ root, client, cache, isOnline = () => navigator.onLine, now = () => new Date(), storage = localStorage, configured = isConfigured() }) {
+  const state = {
+    route: parseRoute(location.hash), snapshot: null, me: null, member: null,
+    signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '',
+    lastVisit: readLastVisit(storage),
+  };
+  writeLastVisit(storage, now().toISOString());
+
+  const data = createData({ client, cache, isOnline, actor: () => state.me, now });
+  const auth = createAuth(client, { onSignOut: () => data.signOutClear() });
+
+  const setOfflineClass = () => document.body.classList.toggle('is-offline', !isOnline());
+
+  function screen() {
+    const s = state.snapshot;
+    const common = { records: s.records, histories: s.histories, members: s.members, now: now() };
+    switch (state.route.name) {
+      case 'board': return renderBoard({ ...common, filter: state.filter, me: state.me });
+      case 'client': {
+        const rec = s.records.find((r) => r.id === state.route.id);
+        if (!rec) return '<section class="page"><h1 class="display">That record could not be found.</h1><p><a class="link" href="#board">Back to the board</a></p></section>';
+        return renderClient({ rec, history: s.histories.filter((h) => h.enquiry_id === rec.id), members: s.members, now: now() });
+      }
+      case 'new': return renderNew({ draft: state.draft, members: s.members, me: state.me });
+      case 'closed': return renderClosed({ records: s.records });
+      default: {
+        const since = state.lastVisit;
+        const newSinceLastVisit = s.records.filter((r) => r.source === 'website' && (!since || r.created_at > since)).length;
+        return renderToday({ ...common, newSinceLastVisit, member: state.member });
+      }
+    }
+  }
+
+  function paint() {
+    setOfflineClass();
+    const s = state.snapshot;
+    const banner = s?.offline
+      ? `<p class="offline-banner" role="status">Offline. Showing records from ${esc(new Date(s.syncedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }))}.</p>`
+      : '';
+    const flash = state.flash ? `<p class="flash" role="status">${esc(state.flash)}</p>` : '';
+    root.innerHTML = `<div class="shell">${renderNav({ route: state.route, member: state.member, members: s.members, online: !s.offline, syncedAt: s.syncedAt })}
+      <main class="main" id="main">${banner}${flash}${screen()}</main></div>`;
+    if (s.offline || !isOnline()) {
+      root.querySelectorAll('[data-write]').forEach((el) => {
+        if (el.tagName === 'A') { el.setAttribute('aria-disabled', 'true'); el.setAttribute('tabindex', '-1'); }
+        else el.disabled = true;
+      });
+    }
+    if (state.route.name === 'board') attachDrag(root, (id, to) => act(() => data.moveStage(id, to)));
+    state.flash = '';
+  }
+
+  async function act(fn, done) {
+    try {
+      state.snapshot = await fn();
+      if (done) done();
+    } catch (err) {
+      state.flash = err instanceof OfflineError ? err.message : (err.message || 'That did not save. Please try again.');
+    }
+    paint();
+  }
+
+  async function boot() {
+    if (!configured) { root.innerHTML = renderNotConfigured(); return; }
+    // The session is read from the device. Offline, an expired one cannot be renewed, so fall back to
+    // whoever the offline copy belongs to: the screens open read-only and nothing can be written.
+    const session = await auth.session().catch(() => null);
+    const offlineMe = !session && !isOnline() ? await data.cachedIdentity() : null;
+    if (!session && !offlineMe) { root.innerHTML = isOnline() ? renderSignIn(state.signin) : renderOfflineEmpty(); return; }
+    state.me = session ? session.user.email : offlineMe;
+    try {
+      state.snapshot = await data.load();
+    } catch (err) {
+      if (err instanceof OfflineEmptyError) { root.innerHTML = renderOfflineEmpty(); return; }
+      throw err;
+    }
+    state.member = auth.memberFor(state.me, state.snapshot.members);
+    if (!state.member) { await data.signOutClear(); root.innerHTML = renderNoAccess(state.me); return; }
+    paint();
+  }
+
+  const val = (form, name) => (form.elements[name]?.value ?? '').trim();
+  const cents = (s) => (s === '' ? null : Math.round(Number(String(s).replace(/[$,\s]/g, '')) * 100));
+
+  root.addEventListener('submit', (e) => {
+    const form = e.target.closest('form[data-form]');
+    if (!form) return;
+    e.preventDefault();
+    const id = form.dataset.id;
+    switch (form.dataset.form) {
+      case 'signin': {
+        const email = val(form, 'email');
+        auth.sendLink(email, location.href.split('#')[0])
+          .then(() => { state.signin = { sent: true, email, error: '' }; })
+          .catch((err) => { state.signin = { sent: false, email, error: err.message }; })
+          .finally(() => { root.innerHTML = renderSignIn(state.signin); });
+        return;
+      }
+      case 'code':
+        auth.verifyCode(state.signin.email, val(form, 'code'))
+          .then(boot)
+          .catch((err) => { state.signin.error = err.message; root.innerHTML = renderSignIn(state.signin); });
+        return;
+      case 'contact': return act(() => data.logContact(id, val(form, 'note')));
+      case 'note': if (val(form, 'note')) act(() => data.addNote(id, val(form, 'note'))); return;
+      case 'close': if (val(form, 'reason')) act(() => data.closeEnquiry(id, val(form, 'reason')), () => { location.hash = '#closed'; }); return;
+      case 'payment': return act(() => data.recordPayment(id, val(form, 'kind'), cents(val(form, 'amount')), val(form, 'on')));
+      case 'details': {
+        const fields = {};
+        for (const el of form.elements) {
+          if (!el.name) continue;
+          const v = el.value.trim();
+          fields[el.name] = el.dataset.cents !== undefined ? cents(v) : (v || null);
+        }
+        return act(() => data.update(id, fields));
+      }
+      case 'new': {
+        const fields = {};
+        for (const el of form.elements) if (el.name && el.name !== 'paste' && el.value.trim()) fields[el.name] = el.value.trim();
+        if (!fields.client_name) { state.flash = 'Add a name first.'; paint(); return; }
+        return act(() => data.addEnquiry(fields), () => { state.draft = {}; location.hash = '#today'; });
+      }
+    }
+  });
+
+  root.addEventListener('click', (e) => {
+    const el = e.target.closest('[data-action], [data-filter], [data-move-next]');
+    if (!el) return;
+    if (el.dataset.filter) { state.filter = el.dataset.filter; paint(); return; }
+    if (el.dataset.moveNext) { act(() => data.moveStage(el.dataset.id, el.dataset.moveNext)); return; }
+    switch (el.dataset.action) {
+      case 'sign-out': auth.signOut().then(() => { state.snapshot = null; state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); }); break;
+      case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
+      case 'sync': act(() => data.load()); break;
+      case 'focus-contact': { const f = root.querySelector('#contact-note'); f?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); f?.focus({ preventScroll: true }); break; }
+    }
+  });
+
+  root.addEventListener('input', (e) => {
+    if (e.target.matches('[data-paste]')) {
+      const form = e.target.form;
+      const draft = {};
+      for (const el of form.elements) if (el.name && el.name !== 'paste') draft[el.name] = el.value;
+      state.draft = { ...draft, ...parseBrief(e.target.value), source: parseBrief(e.target.value).client_name ? 'website' : draft.source };
+      paint();
+      root.querySelector('[data-paste]')?.focus();
+    }
+  });
+
+  root.addEventListener('change', (e) => {
+    if (e.target.matches('select[data-move]') && e.target.value) act(() => data.moveStage(e.target.dataset.move, e.target.value));
+  });
+
+  addEventListener('hashchange', () => { state.route = parseRoute(location.hash); if (state.snapshot) paint(); window.scrollTo(0, 0); });
+  addEventListener('online', () => { if (state.snapshot) act(() => data.load()); else boot(); });
+  addEventListener('offline', () => { if (state.snapshot) { state.snapshot = { ...state.snapshot, offline: true }; paint(); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.snapshot && isOnline()) act(() => data.load()); });
+  client.auth.onAuthStateChange?.((event) => { if (event === 'SIGNED_IN' && !state.snapshot) boot(); });
+
+  return boot().catch((err) => {
+    root.innerHTML = `<section class="gate"><div class="gate-card"><p class="wordmark">AÏNE</p><h1 class="display">Something went wrong.</h1><p class="gate-line">${esc(err.message)}</p></div></section>`;
+  });
+}
+
+// In the browser, start for real. Tests and the demo page call start() themselves.
+if (typeof window !== 'undefined' && !window.AINE_NO_AUTOSTART) {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const client = window.supabase && isConfigured()
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } })
+    : { auth: { getSession: async () => ({ data: { session: null } }) } };
+  start({ root: document.getElementById('app'), client, cache: createCache() });
+}
