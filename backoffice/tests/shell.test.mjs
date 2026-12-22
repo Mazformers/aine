@@ -56,3 +56,11 @@ test('every address in the page is relative', async () => {
   assert.ok(html.includes('<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'));
   assert.ok(html.includes('rel="manifest" href="manifest.webmanifest"'));
 });
+
+test('online, the app fetches the latest files before using the saved copy', async () => {
+  const sw = await readFile('src/sw.js', 'utf8');
+  const handler = sw.slice(sw.indexOf("addEventListener('fetch'"));
+  assert.ok(handler.indexOf('fetch(event.request)') > -1);
+  assert.ok(handler.indexOf('fetch(event.request)') < handler.indexOf('caches.match('), 'network must be tried before the cache');
+  assert.match(handler, /cache\.put|c\.put/, 'fresh responses refresh the saved copy');
+});
