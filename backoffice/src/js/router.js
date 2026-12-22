@@ -1,5 +1,5 @@
 // Screens are addressed by the part of the address after #.
-const SIMPLE = new Set(['today', 'board', 'new', 'closed']);
+const SIMPLE = new Set(['today', 'board', 'new', 'closed', 'waitlist']);
 
 export function parseRoute(hash) {
   const [name, id] = String(hash || '').replace(/^#/, '').split('/');

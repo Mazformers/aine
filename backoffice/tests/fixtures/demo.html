@@ -47,8 +47,13 @@
     { id: 'h6', enquiry_id: 'karim', at: ago(1), kind: 'stage', actor: 'partner@aine.test', body: 'Moved to Approved' },
   ];
 
+  const waitlist = [
+    { email: 'olivia.n@example.com', joined_at: ago(0.2), source: 'coming-soon', consent: 'We will email you once, when commissions open. Unsubscribe any time.' },
+    { email: 'james.k@example.com', joined_at: ago(1.5), source: 'coming-soon', consent: 'We will email you once, when commissions open. Unsubscribe any time.' },
+    { email: 'r.haddad@example.com', joined_at: ago(4), source: 'coming-soon', consent: 'We will email you once, when commissions open. Unsubscribe any time.' },
+  ];
   const offline = new URLSearchParams(location.search).has('offline');
-  const client = fakeClient({ members, enquiries, history });
+  const client = fakeClient({ members, enquiries, history, waitlist });
   const lapsed = new URLSearchParams(location.search).has('lapsed');
   client.auth = { getSession: async () => ({ data: { session: lapsed ? null : { user: { email: 'you@aine.test' } } } }), onAuthStateChange() {} };
   const cache = createCache('memory');

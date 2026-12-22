@@ -5,6 +5,7 @@ const LINKS = [
   ['board', 'Board'],
   ['new', 'New enquiry'],
   ['closed', 'Closed'],
+  ['waitlist', 'Waiting list'],
 ];
 
 export function renderNav({ route, member, members, online, syncedAt }) {
