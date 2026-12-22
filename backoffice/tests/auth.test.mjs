@@ -16,10 +16,11 @@ function fakeAuthClient() {
   };
 }
 
-test('config holds placeholders until the owner fills them', () => {
-  assert.equal(config.SUPABASE_URL, 'https://YOUR-PROJECT.supabase.co');
-  assert.equal(config.SUPABASE_ANON_KEY, 'YOUR-ANON-KEY');
-  assert.equal(config.isConfigured(), false);
+test('config points at the AÏNE project with a publishable key only', () => {
+  assert.match(config.SUPABASE_URL, /^https:\/\/[a-z0-9]{20}\.supabase\.co$/);
+  assert.match(config.SUPABASE_ANON_KEY, /^sb_publishable_[A-Za-z0-9_-]+$/);
+  assert.doesNotMatch(config.SUPABASE_ANON_KEY, /sb_secret_|service_role/);
+  assert.equal(config.isConfigured(), true);
 });
 
 test('a sign-in link never creates a new account', async () => {
