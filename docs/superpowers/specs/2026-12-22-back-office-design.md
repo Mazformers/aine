@@ -12,7 +12,7 @@ It also answers the questions AÏNE's own documents raise. The supplier workflow
 
 - The founder, the business partner and the marketing team.
 - Everyone sees and edits everything, for now (owner's decision). No roles beyond the artifact owner.
-- Each person signs in with their own Claude account. Every change records who made it.
+- Each person signs in with their own email login. Only these invited people can sign in; nobody can sign themselves up. Every change records who made it.
 
 ## Goals
 
@@ -27,7 +27,8 @@ It also answers the questions AÏNE's own documents raise. The supplier workflow
 - No payments taken or invoices sent. It records amounts and dates only.
 - No messaging. Conversations stay in email, Instagram and the manufacturer's chat; the back office records the outcome.
 - No client-facing access. Clients never see it.
-- No public website changes in this project.
+- No other public website changes beyond sending briefs into the back office.
+- No editing while offline.
 
 ## Anti-goals (a failure even if it works)
 
@@ -42,8 +43,10 @@ It also answers the questions AÏNE's own documents raise. The supplier workflow
 | A | Shared tracker sheet | Ready in an hour, anyone can edit. Never feels like AÏNE; no board, no motion. |
 | **B** | **Private AÏNE back office built here, with shared data** | **Exactly the jobs described, in AÏNE's look. Each user needs a Claude account. Website briefs need one click to import, as a public visitor cannot write into it.** |
 | C | Off-the-shelf CRM (HubSpot, Airtable) | Website form feeds it directly; mature. Per-seat monthly cost, generic, outside everything built so far. |
+| **D** | **Installable web app on GitHub Pages, synced through a hosted database (Supabase) with sign-in** | **Opens from the home screen, readable offline, and the website's brief form writes straight in. Needs a GitHub repository and a Supabase project, both free at this volume.** |
+| E | Installable web app, data kept only on each device | Simplest and fully offline, but the three users would each see different records. |
 
-Chosen: **B**, with visuals and animation as an explicit priority (owner's decision).
+B was chosen first. The owner then asked for it to run as a GitHub Page, added to the home screen, working offline: **D** is the chosen approach, with the approved screens and motion unchanged, and visuals and animation an explicit priority (owner's decisions). B cannot be installed to a phone's home screen or work offline; E fails the shared view.
 
 ## What it holds
 
@@ -69,19 +72,27 @@ As in the approved mockups.
 4. **New enquiry:** a short form (name, source, contact, what they want, owner). Pasting a website brief email into it fills the brief fields.
 5. **Closed enquiries:** a list, kept for the numbers.
 
-Motion: entrances rise in sequence, bars grow, the stage line fills, the ring draws itself, the inbox button glows when new briefs are waiting. All of it stops under reduced motion.
+Motion: entrances rise in sequence, bars grow, the stage line fills, the ring draws itself, the Today screen's new-briefs count glows when new briefs have arrived since you last looked. All of it stops under reduced motion.
 
 ## Getting enquiries in
 
 - **Quick add** for DMs, emails and referrals, from any screen.
-- **Website briefs** arrive by email (FormSubmit, currently test@test.com). A "Check inbox" button reads new brief emails through the signed-in user's mail connector and turns each into a record, skipping ones already imported. Until a real inbox and connector exist, briefs are added by pasting the email into New enquiry.
+- **Website briefs** go straight in: the website's builder also sends each brief to the back office's database, where it appears as a new Enquiry record marked "Website brief". The email copy through FormSubmit carries on as a backup.
+- The website can only add briefs. It can never read, change or delete anything.
+
+## Offline (look only, owner's decision)
+
+- The app installs from the browser ("Add to home screen") on phones and computers and opens like an app.
+- It keeps a copy of everything on the device after each sync. With no connection it opens, shows every screen from that copy, and says when it last synced.
+- While offline, every button that changes something is disabled, with a short note why. Nothing is queued.
 
 ## Constraints
 
-- Lives on claude.ai as a private artifact with a shared database. All three users must be able to open and edit it.
+- The app's code is public on GitHub Pages; it holds no client data and no secrets. All client data lives in the database, readable and writable only by the three signed-in users.
+- The owner creates the GitHub repository and the Supabase project, and invites the three users; the builder cannot create accounts on their behalf.
 - Volume: about 2 commissions a month in year one rising to about 15 by year five, so tens to a few hundred records a year.
 - No photos stored in records in version 1.
-- Client personal information: kept private to the three users; nothing exported automatically.
+- Client personal information: kept private to the three users; nothing exported automatically. The copy kept on each device for offline reading is cleared on sign-out.
 - Sample data in the mockups is not loaded into the real back office.
 
 ## Calls made in writing this up (not yet confirmed by the owner)
@@ -91,10 +102,8 @@ Motion: entrances rise in sequence, bars grow, the stage line fills, the ring dr
 - Segments use the playbook's A to D, with its descriptions shown as help text.
 - Renders are not attached in version 1; the history entry notes when one was sent.
 
-## Open questions for the owner
-
-1. Are the business partner and the marketing team in the same Claude organization as the owner, or on their own accounts? (Decides how they are given edit access.)
-2. Which inbox will website briefs go to, and is it Gmail or Outlook? (Decides whether "Check inbox" ships in version 1.)
+- The app runs at a github.io address to start; a custom domain can be added later.
+- Sign-in is by emailed link, so nobody manages a password.
 
 ## Left to the builder
 
