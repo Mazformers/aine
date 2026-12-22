@@ -13,6 +13,7 @@ import { renderBoard, attachDrag } from './views/board.js';
 import { renderClient } from './views/client.js';
 import { renderNew } from './views/new.js';
 import { renderClosed } from './views/closed.js';
+import { renderWaitlist, waitlistCsv } from './views/waitlist.js';
 
 const LAST_VISIT = 'aine.lastVisit';
 
@@ -48,6 +49,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       }
       case 'new': return renderNew({ draft: state.draft, members: s.members, me: state.me });
       case 'closed': return renderClosed({ records: s.records });
+      case 'waitlist': return renderWaitlist({ waitlist: s.waitlist ?? [] });
       default: {
         const since = state.lastVisit;
         const newSinceLastVisit = s.records.filter((r) => r.source === 'website' && (!since || r.created_at > since)).length;
@@ -180,6 +182,15 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'sign-out': auth.signOut().then(() => { state.snapshot = null; state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); }); break;
       case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
       case 'sync': refresh(); break;
+      case 'download-waitlist': {
+        const blob = new Blob([waitlistCsv(state.snapshot?.waitlist ?? [])], { type: 'text/csv' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `aine-waiting-list-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        break;
+      }
       case 'focus-contact': { const f = root.querySelector('#contact-note'); f?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); f?.focus({ preventScroll: true }); break; }
     }
   });

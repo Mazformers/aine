@@ -251,3 +251,4 @@ details.panel form { display: flex; flex-direction: column; gap: 14px; margin-to
   .pay-form { grid-template-columns: minmax(0, 1fr); }
   .closed-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
+.waitlist-actions { display: flex; gap: 12px; }

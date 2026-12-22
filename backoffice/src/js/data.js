@@ -29,12 +29,15 @@ export function createData({ client, cache, isOnline, actor, now = () => new Dat
   async function load() {
     if (!isOnline()) return fromCache();
     try {
-      const [records, histories, members] = await Promise.all([
+      const [records, histories, members, waitlist] = await Promise.all([
         must(client.from('enquiries').select('*').order('created_at', { ascending: false })),
         must(client.from('history').select('*').order('at', { ascending: true })),
         must(client.from('members').select('*')),
+        // The waiting list arrived later (0002): a database without it still loads.
+        Promise.resolve(client.from('waitlist').select('*').order('joined_at', { ascending: false }))
+          .then(({ data, error }) => (error ? [] : data ?? []), () => []),
       ]);
-      const snapshot = { records, histories, members, syncedAt: stamp(), me: actor() };
+      const snapshot = { records, histories, members, waitlist, syncedAt: stamp(), me: actor() };
       await cache.write(snapshot);
       return { ...snapshot, offline: false };
     } catch (err) {
