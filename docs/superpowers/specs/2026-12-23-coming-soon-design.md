@@ -1,6 +1,6 @@
 # aineandco.com coming soon page: design
 
-Date: 23 December 2026. Short design (small project).
+Date: 23 December 2026. Short design (small project). Approved by the owner.
 
 ## Intent
 
@@ -52,6 +52,6 @@ Exact copy spacing and type sizes, crop positions, fade timing within about 4 to
 
 ## Owner to confirm
 
-1. "Commissions open in early 2027." Is that line right, or should it say something else, or nothing?
+1. (Answered: keep "Commissions open in early 2027.")
 2. (Answered: @aineatelier_.)
 3. The owner creates the empty repository `Mazformers/aineandco` (as before for `aine`).
