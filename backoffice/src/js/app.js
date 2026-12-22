@@ -56,6 +56,27 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     }
   }
 
+  // A background refresh (coming back to the app, reconnecting, syncing) redraws the screen.
+  // Keep anything half typed, and the cursor, so pasting from another app never loses it.
+  function keepTyping(draw) {
+    const saved = [...root.querySelectorAll('input[id], textarea[id], select[id]')]
+      .filter((el) => el.type !== 'submit' && el.value !== el.defaultValue)
+      .map((el) => [el.id, el.value]);
+    const active = document.activeElement?.id;
+    const caret = active && typeof document.activeElement.selectionStart === 'number'
+      ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+    draw();
+    for (const [id, value] of saved) {
+      const el = document.getElementById(id);
+      if (el) el.value = value;
+    }
+    const again = active && document.getElementById(active);
+    if (again) {
+      again.focus({ preventScroll: true });
+      if (caret && typeof again.setSelectionRange === 'function') { try { again.setSelectionRange(caret[0], caret[1]); } catch { /* not a text field */ } }
+    }
+  }
+
   function paint() {
     setOfflineClass();
     const s = state.snapshot;
@@ -75,15 +96,17 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     state.flash = '';
   }
 
-  async function act(fn, done) {
+  async function act(fn, done, { keep = false } = {}) {
     try {
       state.snapshot = await fn();
       if (done) done();
     } catch (err) {
       state.flash = err instanceof OfflineError ? err.message : (err.message || 'That did not save. Please try again.');
     }
-    paint();
+    if (keep) keepTyping(paint); else paint();
   }
+  const refresh = () => act(() => data.load(), null, { keep: true });
+  const onSignInScreen = () => Boolean(root.querySelector('[data-form="signin"], [data-form="code"]'));
 
   async function boot() {
     if (!configured) { root.innerHTML = renderNotConfigured(); return; }
@@ -156,19 +179,18 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     switch (el.dataset.action) {
       case 'sign-out': auth.signOut().then(() => { state.snapshot = null; state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); }); break;
       case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
-      case 'sync': act(() => data.load()); break;
+      case 'sync': refresh(); break;
       case 'focus-contact': { const f = root.querySelector('#contact-note'); f?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); f?.focus({ preventScroll: true }); break; }
     }
   });
 
   root.addEventListener('input', (e) => {
     if (e.target.matches('[data-paste]')) {
+      // Fill the fields where they are: redrawing the form would wipe the pasted text.
       const form = e.target.form;
-      const draft = {};
-      for (const el of form.elements) if (el.name && el.name !== 'paste') draft[el.name] = el.value;
-      state.draft = { ...draft, ...parseBrief(e.target.value), source: parseBrief(e.target.value).client_name ? 'website' : draft.source };
-      paint();
-      root.querySelector('[data-paste]')?.focus();
+      const found = parseBrief(e.target.value);
+      for (const [name, value] of Object.entries(found)) if (form.elements[name]) form.elements[name].value = value;
+      if (found.client_name && form.elements.source) form.elements.source.value = 'website';
     }
   });
 
@@ -177,10 +199,10 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
   });
 
   addEventListener('hashchange', () => { state.route = parseRoute(location.hash); if (state.snapshot) paint(); window.scrollTo(0, 0); });
-  addEventListener('online', () => { if (state.snapshot) act(() => data.load()); else boot(); });
-  addEventListener('offline', () => { if (state.snapshot) { state.snapshot = { ...state.snapshot, offline: true }; paint(); } });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.snapshot && isOnline()) act(() => data.load()); });
-  client.auth.onAuthStateChange?.((event) => { if (event === 'SIGNED_IN' && !state.snapshot) boot(); });
+  addEventListener('online', () => { if (state.snapshot) refresh(); else if (!onSignInScreen()) boot(); });
+  addEventListener('offline', () => { if (state.snapshot) { state.snapshot = { ...state.snapshot, offline: true }; keepTyping(paint); } });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && state.snapshot && isOnline()) refresh(); });
+  client.auth.onAuthStateChange?.((event) => { if (event === 'SIGNED_IN' && !state.snapshot && !onSignInScreen()) boot(); });
 
   return boot().catch((err) => {
     root.innerHTML = `<section class="gate"><div class="gate-card"><p class="wordmark">AÏNE</p><h1 class="display">Something went wrong.</h1><p class="gate-line">${esc(err.message)}</p></div></section>`;
