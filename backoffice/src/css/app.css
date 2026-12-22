@@ -1,0 +1,19 @@
+/* AÏNE back office. Fonts are on the device so the app reads properly offline. */
+@font-face { font-family: 'Cormorant'; font-weight: 300; font-style: normal; font-display: swap; src: url('../fonts/cormorant-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 300; font-style: italic; font-display: swap; src: url('../fonts/cormorant-latin-300-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/cormorant-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: normal; font-display: swap; src: url('../fonts/cormorant-garamond-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 400; font-style: italic; font-display: swap; src: url('../fonts/cormorant-garamond-latin-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 600; font-style: normal; font-display: swap; src: url('../fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cormorant Garamond'; font-weight: 700; font-style: normal; font-display: swap; src: url('../fonts/cormorant-garamond-latin-700-normal.woff2') format('woff2'); }
+
+:root {
+  --black: #2A1D16; --cream: #F8F4EE; --linen: #F2EDE3; --deep: #6B4D3A; --cocoa: #7D5A44;
+  --stone: #9A7260; --line-dark: #4A3328; --gold: #C4AA7E; --rust: #A4533A; --hair: #E3D9CC; --card: #FFFDF9;
+  --display: 'Cormorant', Georgia, serif;
+  --body: 'Cormorant Garamond', Georgia, serif;
+}
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--cream); color: var(--black); font-family: var(--body); }
+.boot { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--black); color: var(--cream); font-family: var(--display); font-weight: 300; font-size: 40px; letter-spacing: .18em; }
+.boot-note { text-align: center; }

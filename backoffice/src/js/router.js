@@ -1,0 +1,11 @@
+// Screens are addressed by the part of the address after #.
+const SIMPLE = new Set(['today', 'board', 'new', 'closed']);
+
+export function parseRoute(hash) {
+  const [name, id] = String(hash || '').replace(/^#/, '').split('/');
+  if (name === 'client' && id) return { name: 'client', id: decodeURIComponent(id) };
+  if (SIMPLE.has(name)) return { name };
+  return { name: 'today' };
+}
+
+export const href = (name, id) => (id ? `#${name}/${encodeURIComponent(id)}` : `#${name}`);
