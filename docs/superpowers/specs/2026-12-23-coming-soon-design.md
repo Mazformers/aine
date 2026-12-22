@@ -43,6 +43,7 @@ The owner chose A for now; the list is exported to Resend in one step at launch.
 - **Database:** new table `waitlist` (email, joined_at, source, consent text) readable only by members; new function `join_waitlist(email)` callable without signing in, which checks and lower-cases the email, caps its length, ignores duplicates and returns nothing. No one outside the members can read, change or delete the list.
 - **Back office:** a Waiting list screen with the count, emails newest first, and a button to download them as a CSV for Resend.
 - **Hosting:** repository `Mazformers/aineandco`, published by GitHub Actions; `aineandco.com` with `www.aineandco.com` redirecting to it; HTTPS enforced. The domain is already verified with GitHub. `office.` and `mail.` records stay as they are.
+- **Instagram:** links to https://www.instagram.com/aineatelier_/ (handle @aineatelier_).
 - **Sharing:** page title, description and a link preview image from the first photo.
 
 ## Left to the builder
@@ -52,5 +53,5 @@ Exact copy spacing and type sizes, crop positions, fade timing within about 4 to
 ## Owner to confirm
 
 1. "Commissions open in early 2027." Is that line right, or should it say something else, or nothing?
-2. Instagram handle for the link.
+2. (Answered: @aineatelier_.)
 3. The owner creates the empty repository `Mazformers/aineandco` (as before for `aine`).
