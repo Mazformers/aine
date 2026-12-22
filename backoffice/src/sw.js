@@ -1,4 +1,4 @@
-// Keeps the app itself on the device so it opens with no connection.
+// Keeps a copy of the app on the device so it opens with no connection.
 // The data copy lives in IndexedDB (js/cache.js); nothing from Supabase or the CDN is cached here.
 // SHELL and VERSION are filled in by build.mjs.
 const VERSION = 'dev';
@@ -20,9 +20,18 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // Online: always the latest files, and the saved copy is refreshed with them.
+  // Offline: the saved copy, so every screen still opens.
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((hit) => hit || fetch(event.request).catch(() => (
-      event.request.mode === 'navigate' ? caches.match('./') : Response.error()
-    ))),
+    fetch(event.request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request, { ignoreSearch: true })
+        .then((hit) => hit || (event.request.mode === 'navigate' ? caches.match('./') : Response.error()))),
   );
 });
