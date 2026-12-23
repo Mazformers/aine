@@ -5,6 +5,9 @@ import { PGlite } from '@electric-sql/pglite';
 export const SUPABASE_STUB = `
 create role anon nologin;
 create role authenticated nologin;
+-- Like current Supabase projects: the secret key's role skips row rules but gets no table rights unless granted.
+create role service_role nologin bypassrls;
+grant usage on schema public to service_role;
 grant usage on schema public to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on functions to anon, authenticated;

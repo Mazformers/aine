@@ -120,7 +120,7 @@ Market watch collects competitors' published rings, bracelets, earrings and neck
 
 ### Set it up (about 10 minutes, once)
 
-1. In Supabase, open **SQL Editor**, paste the whole of `supabase/migrations/0005_market.sql`, and run it.
+1. In Supabase, open **SQL Editor** and run the whole of `supabase/migrations/0005_market.sql`, then the whole of `0006_market_job.sql` (it lets the collector write to the market tables).
 2. In Supabase, open **Settings, API Keys** and copy a **secret key** (it starts `sb_secret_`). Paste it only into GitHub in the next step, never into chat or code.
 3. In GitHub, open the aine repository, then **Settings, Secrets and variables, Actions, New repository secret**, and add two secrets:
    - `SUPABASE_URL`: your project URL, `https://ttbjmhozdrvnxlyqopfd.supabase.co`
