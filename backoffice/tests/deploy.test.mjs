@@ -47,3 +47,17 @@ test('the setup guide covers every step the owner must take', async () => {
     'Redirect URLs', 'src/js/config.js', 'GitHub Actions', 'Add to Home Screen', 'Install app',
   ]) assert.ok(readme.includes(step), `README is missing: ${step}`);
 });
+
+test('the README walks through upgrading to 1.5', async () => {
+  const readme = await readFile('README.md', 'utf8');
+  for (const step of [
+    '## Upgrading to 1.5',
+    '0003_v1_5.sql', '0004_storage.sql',
+    "update public.members set name = 'Your real name' where email = 'you@example.com';",
+    'npx web-push generate-vapid-keys',
+    'WEBHOOK_SECRET', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'RESEND_API_KEY',
+    'notify-brief', 'x-webhook-secret', 'Database, Webhooks', 'Insert',
+    'Check it works',
+  ]) assert.ok(readme.includes(step), `README is missing: ${step}`);
+  assert.doesNotMatch(readme, /sb_secret_[A-Za-z0-9]/);
+});
