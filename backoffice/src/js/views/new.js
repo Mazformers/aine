@@ -1,5 +1,23 @@
 import { esc } from '../html.js';
-import { SOURCES, SEGMENTS } from '../model.js';
+import { SOURCES, SEGMENTS, OPTIONS, optionId, displayName } from '../model.js';
+import { notesWithLegacy } from './client.js';
+
+// The brief's choices in the order the website builder asks for them.
+const PICKS = [['diamond_type', 'Diamond type'], ['shape', 'Shape'], ['size', 'Size'], ['setting', 'Setting'], ['band', 'Band'], ['metal', 'Metal']];
+
+/** A pasted brief as form values: choices become options; text that matches none is kept in the notes. */
+export function briefToFields(found) {
+  const out = { ...found };
+  const legacy = [];
+  for (const [f, label] of PICKS) {
+    if (!(f in found)) continue;
+    const id = optionId(f, found[f]);
+    out[f] = id ?? '';
+    if (!id) legacy.push([label, String(found[f]).trim()]);
+  }
+  if (legacy.length) out.notes = notesWithLegacy(found.notes, legacy);
+  return out;
+}
 
 const field = (name, label, draft, type = 'text') => `<div class="field">
     <label for="n-${name}">${label}</label>
@@ -30,14 +48,10 @@ export function renderNew({ draft = {}, members, me }) {
         ${field('for_whom', 'Who it is for', draft)}
         ${choice('source', 'Came from', SOURCES.map((s) => [s.id, s.label]), draft.source ?? 'instagram')}
         ${choice('segment', 'Segment', SEGMENTS.map((s) => [s, `Segment ${s}`]), draft.segment, 'Not sure yet')}
-        ${choice('owner_email', 'Looked after by', members.map((m) => [m.email, m.name]), draft.owner_email ?? me, 'Nobody yet')}
+        ${choice('owner_email', 'Looked after by', members.map((m) => [m.email, displayName(m)]), draft.owner_email ?? me, 'Nobody yet')}
       </fieldset>
       <fieldset><legend class="label">What they want</legend>
-        ${field('shape', 'Shape', draft)}
-        ${field('size', 'Size', draft)}
-        ${field('setting', 'Setting', draft)}
-        ${field('band', 'Band', draft)}
-        ${field('metal', 'Metal', draft)}
+        ${PICKS.map(([f, label]) => choice(f, label, OPTIONS[f].map((o) => [o.id, o.label]), optionId(f, draft[f]), 'Not sure yet')).join('')}
         ${field('guide_range', 'Guide price shown', draft)}
         ${field('wears_now', 'What they wear now', draft)}
         ${field('occasion_date', 'Date', draft)}

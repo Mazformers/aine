@@ -11,7 +11,7 @@ import { renderNav } from './views/nav.js';
 import { renderToday } from './views/today.js';
 import { renderBoard, attachDrag } from './views/board.js';
 import { renderClient, notesWithLegacy, SPEC } from './views/client.js';
-import { renderNew } from './views/new.js';
+import { renderNew, briefToFields } from './views/new.js';
 import { renderClosed } from './views/closed.js';
 import { renderWaitlist, waitlistCsv } from './views/waitlist.js';
 
@@ -235,7 +235,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     if (e.target.matches('[data-paste]')) {
       // Fill the fields where they are: redrawing the form would wipe the pasted text.
       const form = e.target.form;
-      const found = parseBrief(e.target.value);
+      const found = briefToFields(parseBrief(e.target.value));
       for (const [name, value] of Object.entries(found)) if (form.elements[name]) form.elements[name].value = value;
       if (found.client_name && form.elements.source) form.elements.source.value = 'website';
     }

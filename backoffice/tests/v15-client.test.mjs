@@ -84,3 +84,18 @@ test('the person looking after it shows by name or email, never the placeholder'
   assert.doesNotMatch(html, />Your name</);
   assert.match(html, /<option value="mm@aine.test" selected>mm<\/option>/);
 });
+
+test('a pasted brief that matches no option keeps the text in the notes', async () => {
+  const { briefToFields } = await import('../src/js/views/new.js');
+  assert.deepEqual(briefToFields({ client_name: 'Zane', shape: 'Round Natural Diamond', metal: '18K yellow gold', notes: 'Loves vintage.' }), {
+    client_name: 'Zane', shape: '', metal: '18k-yellow', notes: 'Loves vintage.\nShape as written: Round Natural Diamond',
+  });
+  assert.deepEqual(briefToFields({ shape: 'Oval' }), { shape: 'oval' });
+});
+
+test('the new enquiry form lists people by name, never the placeholder', async () => {
+  const { renderNew } = await import('../src/js/views/new.js');
+  const html = renderNew({ draft: {}, members, me: 'you@aine.test' });
+  assert.match(html, /<option value="mm@aine.test">mm<\/option>/);
+  assert.doesNotMatch(html, />Your name</);
+});

@@ -61,7 +61,12 @@ test('the ring drawing follows the shape and setting', () => {
 test('a pasted website brief fills the new enquiry form', () => {
   const html = renderNew({ draft: { ...parseBrief(TAB_SAMPLE), source: 'website' }, members, me: 'you@aine.test' });
   assert.match(html, /name="client_name"[^>]*value="Sam Haddad"/);
-  assert.match(html, /name="shape"[^>]*value="Oval"/);
+  assert.match(html, /<select id="n-shape" name="shape">[\s\S]*?<option value="oval" selected>Oval<\/option>/);
+  assert.match(html, /<select id="n-setting" name="setting">[\s\S]*?<option value="hidden-halo" selected>Hidden halo<\/option>/);
+  assert.match(html, /<select id="n-metal" name="metal">[\s\S]*?<option value="18k-yellow" selected>18K yellow gold<\/option>/);
+  assert.match(html, /<select id="n-diamond_type" name="diamond_type">/);
+  assert.match(html, /<select id="n-band" name="band">/);
+  assert.match(html, /<select id="n-size" name="size">/);
   assert.match(html, /<option value="website" selected>/);
   assert.match(html, /<option value="you@aine.test" selected>/);
   assert.match(html, /data-paste/);
