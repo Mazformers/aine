@@ -114,6 +114,27 @@ Alerts reach the phones and computers that turn them on, and email reaches all o
 2. Submit a test brief on the website with test@test.com. Within a minute, phones with alerts on show "New brief", and you all get an email.
 3. Open that test brief, scroll to **Delete this commission**, and delete it.
 
+## Market watch
+
+Market watch collects competitors' published rings, bracelets, earrings and necklaces every week and shows them in the back office under **Market**: a pricing matrix beside AÏNE's guide price, what changed, every product, and the competitor list. It collects slowly, obeys each site's robots.txt, and keeps names, prices and links only, never photos.
+
+### Set it up (about 10 minutes, once)
+
+1. In Supabase, open **SQL Editor**, paste the whole of `supabase/migrations/0005_market.sql`, and run it.
+2. In Supabase, open **Settings, API Keys** and copy a **secret key** (it starts `sb_secret_`). Paste it only into GitHub in the next step, never into chat or code.
+3. In GitHub, open the aine repository, then **Settings, Secrets and variables, Actions, New repository secret**, and add two secrets:
+   - `SUPABASE_URL`: your project URL, `https://ttbjmhozdrvnxlyqopfd.supabase.co`
+   - `SUPABASE_SECRET_KEY`: the secret key from step 2
+4. In the back office, open **Market, Competitors** and add each competitor by name and website. Each new one is checked within the hour.
+
+### How it behaves
+
+- The job runs every hour and collects a competitor when it has not been checked for 7 days, or when someone pressed **Check now**.
+- **Not collected** means the site asked crawlers to stay away (robots.txt), prices in another currency, or publishes no product data. It is left alone.
+- A piece enters the matrix only when its shape, carat, metal, stone type and price can all be read. Everything else is under **Products** as "Needs a look".
+- AÏNE's column uses the website builder's rate card, marked as a placeholder until the manufacturer's real costs are in.
+- To run it straight away: in GitHub, **Actions, Market watch, Run workflow**.
+
 ## How it behaves
 
 - **Offline:** every screen opens from the last sync, with the time shown at the top. Nothing can be changed until you reconnect.

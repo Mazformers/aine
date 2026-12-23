@@ -2,12 +2,13 @@ import { esc } from '../html.js';
 import { displayName } from '../model.js';
 
 export const VERSION = '1.5';
-const TABS = [['today', 'Today'], ['board', 'Board'], ['new', 'New'], ['closed', 'Closed'], ['waitlist', 'Waiting list']];
+const TABS = [['today', 'Today'], ['board', 'Board'], ['new', 'New'], ['market', 'Market'], ['closed', 'Closed'], ['waitlist', 'Waiting list']];
 
 const LINKS = [
   ['today', 'Today'],
   ['board', 'Board'],
   ['new', 'New enquiry'],
+  ['market', 'Market'],
   ['closed', 'Closed'],
   ['waitlist', 'Waiting list'],
 ];
