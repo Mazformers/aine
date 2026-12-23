@@ -35,3 +35,20 @@ self.addEventListener('fetch', (event) => {
         .then((hit) => hit || (event.request.mode === 'navigate' ? caches.match('./') : Response.error()))),
   );
 });
+
+// New-brief alerts, sent by the notify-brief function. They carry a first name and the piece only.
+self.addEventListener('push', (event) => {
+  let msg = { title: 'New brief', body: '', url: './' };
+  try { msg = { ...msg, ...event.data.json() }; } catch { /* a plain alert */ }
+  event.waitUntil(self.registration.showNotification(msg.title, { body: msg.body, icon: 'img/icon-192.png', badge: 'img/icon-192.png', data: { url: msg.url }, tag: msg.url }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url || './', self.location.href).href;
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    const open = list.find((c) => c.url.startsWith(self.registration.scope));
+    if (open) return open.focus().then(() => open.navigate(url));
+    return self.clients.openWindow(url);
+  }));
+});

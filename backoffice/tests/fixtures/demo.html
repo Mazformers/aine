@@ -52,14 +52,27 @@
     { email: 'james.k@example.com', joined_at: ago(1.5), source: 'coming-soon', consent: 'We will email you once, when commissions open. Unsubscribe any time.' },
     { email: 'r.haddad@example.com', joined_at: ago(4), source: 'coming-soon', consent: 'We will email you once, when commissions open. Unsubscribe any time.' },
   ];
+  // Sample CAD renders: drawn here, so the demo needs no real files.
+  const render = (hue, label) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="hsl(${hue},12%,82%)"/></radialGradient><linearGradient id="m" x1="0" x2="1"><stop offset="0" stop-color="hsl(${hue},60%,62%)"/><stop offset=".5" stop-color="hsl(${hue},70%,82%)"/><stop offset="1" stop-color="hsl(${hue},60%,55%)"/></linearGradient></defs><rect width="800" height="600" fill="url(#g)"/><ellipse cx="400" cy="380" rx="230" ry="70" fill="none" stroke="url(#m)" stroke-width="26"/><path d="M400 150 L470 250 L400 330 L330 250 Z" fill="#eef4f8" stroke="#9fb3c2" stroke-width="3"/><path d="M330 250 H470 M400 150 L370 250 L400 330 L430 250 Z" fill="none" stroke="#b8c8d4" stroke-width="2"/><text x="40" y="560" font-family="Georgia" font-size="28" fill="#7a6a5e">${label}</text></svg>`);
+  const files = [
+    { id: 'fk1', enquiry_id: 'karim', kind: 'cad', version: 1, path: 'karim/cad/v1.jpg', thumb_path: 'karim/cad/v1-thumb.jpg', uploaded_at: ago(9) },
+    { id: 'fk2', enquiry_id: 'karim', kind: 'cad', version: 2, path: 'karim/cad/v2.jpg', thumb_path: 'karim/cad/v2-thumb.jpg', uploaded_at: ago(2) },
+    { id: 'fn1', enquiry_id: 'noor', kind: 'cad', version: 1, path: 'noor/cad/v1.jpg', thumb_path: 'noor/cad/v1-thumb.jpg', uploaded_at: ago(20) },
+    { id: 'fp1', enquiry_id: 'priya', kind: 'cad', version: 1, path: 'priya/cad/v1.jpg', thumb_path: 'priya/cad/v1-thumb.jpg', uploaded_at: ago(6) },
+    { id: 'fnr', enquiry_id: 'noor', kind: 'report', path: 'noor/report/1.pdf', uploaded_at: ago(19) },
+  ];
+  const HUES = { karim: 42, noor: 210, priya: 200 };
+  const signed = (path) => render(HUES[path.split('/')[0]] ?? 30, path.replace(/\/cad\//, ' · ').replace('-thumb', '').replace('.jpg', '').toUpperCase());
   const offline = new URLSearchParams(location.search).has('offline');
-  const client = fakeClient({ members, enquiries, history, waitlist });
+  const client = fakeClient({ members, enquiries, history, waitlist, files });
+  const realStorage = client.storage.from;
+  client.storage.from = (b) => ({ ...realStorage(b), createSignedUrl: async (path) => ({ data: { signedUrl: signed(path) }, error: null }) });
   const lapsed = new URLSearchParams(location.search).has('lapsed');
   client.auth = { getSession: async () => ({ data: { session: lapsed ? null : { user: { email: 'you@aine.test' } } } }), onAuthStateChange() {} };
   const cache = createCache('memory');
-  await cache.write({ records: enquiries, histories: history, members, syncedAt: new Date(now.getTime() - 3600000).toISOString(), me: 'you@aine.test' });
+  await cache.write({ records: enquiries, histories: history, members, files, thumbs: { karim: signed('karim/cad/v2-thumb.jpg'), 'karim:id': 'fk2', noor: signed('noor/cad/v1-thumb.jpg'), 'noor:id': 'fn1', priya: signed('priya/cad/v1-thumb.jpg'), 'priya:id': 'fp1' }, syncedAt: new Date(now.getTime() - 3600000).toISOString(), me: 'you@aine.test' });
   const storage = { getItem: () => ago(1), setItem() {} };
-  start({ root: document.getElementById('app'), client, cache, isOnline: () => !offline, now: () => now, storage, configured: true });
+  start({ root: document.getElementById('app'), client, cache, isOnline: () => !offline, now: () => now, storage, configured: true, dataOptions: { fetchThumb: async (url) => url, images: { shrink: async (f) => f, thumb: async (f) => f } } });
 </script>
 </body>
 </html>
