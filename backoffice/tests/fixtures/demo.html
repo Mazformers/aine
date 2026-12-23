@@ -62,9 +62,30 @@
     { id: 'fnr', enquiry_id: 'noor', kind: 'report', path: 'noor/report/1.pdf', uploaded_at: ago(19) },
   ];
   const HUES = { karim: 42, noor: 210, priya: 200 };
+  // Sample market watch data: three competitors, a spread of round and oval pieces.
+  const competitors = [
+    { id: 'm1', name: 'Harbour Lab Diamonds', url: 'https://harbourlab.com.au', method: 'shop-feed', status: 'ok', active: true, last_checked_at: ago(1), product_count: 6 },
+    { id: 'm2', name: 'Lumen & Co', url: 'https://lumenco.com.au', method: 'product-pages', status: 'ok', active: true, last_checked_at: ago(1), product_count: 4 },
+    { id: 'm3', name: 'Quiet Stone', url: 'https://quietstone.com.au', method: 'none', status: 'not-collected', note: 'robots.txt', active: true, last_checked_at: ago(2), product_count: 0 },
+  ];
+  const mk = (id, comp, title, removed) => ({ id, competitor_id: comp, title, url: `https://example.com/products/${id}`, piece: 'ring', first_seen_at: ago(id === 'mp6' ? 2 : 40), removed_at: removed ? ago(3) : null });
+  const marketProducts = [mk('mp1', 'm1', 'Isla Round Solitaire'), mk('mp2', 'm1', 'Mara Round Solitaire'), mk('mp3', 'm2', 'Round Classic Six Claw'), mk('mp4', 'm2', 'Oval Hidden Halo'), mk('mp5', 'm1', 'Round Solitaire Petite'), mk('mp6', 'm1', 'Nova Oval Halo'), mk('mp7', 'm2', 'Old Round', true)];
+  const vr = (id, product_id, carat, dollars, extra = {}) => ({ id, product_id, title: `${carat}ct / 18K Yellow Gold`, shape: 'round', carat, setting: 'solitaire', metal: '18k-yellow', stone_type: 'laboratory-grown', price_cents: dollars * 100, currency: 'AUD', complete: true, ...extra });
+  const marketVariants = [
+    vr('mv1', 'mp1', 1, 2950), vr('mv2', 'mp1', 1.5, 3650), vr('mv3', 'mp1', 2, 4400),
+    vr('mv4', 'mp2', 1.2, 3300), vr('mv5', 'mp2', 1.8, 4100),
+    vr('mv6', 'mp3', 1, 3490), vr('mv7', 'mp3', 1.5, 4290), vr('mv8', 'mp3', 2.5, 5890),
+    vr('mv9', 'mp5', 0.7, 1990), vr('mv10', 'mp5', 1.1, 2790),
+    vr('mv11', 'mp4', 1.5, 4590, { shape: 'oval', setting: 'hidden-halo' }), vr('mv12', 'mp6', 2, 5200, { shape: 'oval', setting: 'halo' }),
+    vr('mv13', 'mp3', null, 3990, { title: 'Custom', carat: null, complete: false }),
+  ];
+  const marketPrices = [
+    { variant_id: 'mv1', price_cents: 310000, seen_at: ago(30) }, { variant_id: 'mv1', price_cents: 295000, seen_at: ago(2) },
+    { variant_id: 'mv7', price_cents: 409000, seen_at: ago(30) }, { variant_id: 'mv7', price_cents: 429000, seen_at: ago(1) },
+  ];
   const signed = (path) => render(HUES[path.split('/')[0]] ?? 30, path.replace(/\/cad\//, ' · ').replace('-thumb', '').replace('.jpg', '').toUpperCase());
   const offline = new URLSearchParams(location.search).has('offline');
-  const client = fakeClient({ members, enquiries, history, waitlist, files });
+  const client = fakeClient({ members, enquiries, history, waitlist, files, competitors, market_products: marketProducts, market_variants: marketVariants, market_prices: marketPrices, market_runs: [] });
   const realStorage = client.storage.from;
   client.storage.from = (b) => ({ ...realStorage(b), createSignedUrl: async (path) => ({ data: { signedUrl: signed(path) }, error: null }) });
   const lapsed = new URLSearchParams(location.search).has('lapsed');
