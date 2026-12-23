@@ -129,26 +129,15 @@ export function renderToday({ records, histories, members, now, newSinceLastVisi
       ${figure(`Approved in ${new Intl.DateTimeFormat('en-AU', { month: 'long', timeZone: 'Australia/Sydney' }).format(now)}`, formatCents(approved.cents) || '$0', `${approved.count} ${approved.count === 1 ? 'commission' : 'commissions'}${approved.unquoted ? ` · ${approved.unquoted} without a quote` : ''}`, { delay: 0.26 })}
     </section>
 
+    <section class="needs" aria-labelledby="needs">
+        <div class="section-head"><h2 id="needs" class="display display-s">Needs you today</h2></div>
+        ${needRows}
+      </section>
+
     ${inProgress.length ? `<section class="progress" aria-labelledby="progress">
       <div class="section-head"><h2 id="progress" class="display display-s">In progress</h2><a class="label-link" href="#board">See the board</a></div>
       <div class="progress-grid">${inProgress.map((r, i) => progressCard(r, histories, members, thumbs, now, i)).join('')}</div>
     </section>` : ''}
-
-    <div class="two-col">
-      <section class="col-wide" aria-labelledby="needs">
-        <div class="section-head"><h2 id="needs" class="display display-s">Needs you today</h2></div>
-        ${needRows}
-      </section>
-      <section class="col-narrow" aria-labelledby="where">
-        <div class="section-head"><h2 id="where" class="display display-s">Where everything is</h2></div>
-        <div class="bars">${bars(BOARD_STAGES.map((s) => ({ label: s.label, value: String(counts[s.id]), width: Math.round((counts[s.id] / max) * 100), strong: s.id === 'maker' })))}</div>
-        <div class="section-head"><h2 class="display display-s">What is converting</h2></div>
-        <p class="small-note">Enquiry to approved, last 90 days</p>
-        <div class="bars">${bars(conv.map((c) => ({ label: `Segment ${c.segment}`, value: c.rate === null ? 'None yet' : `${Math.round(c.rate * 100)}%`, width: c.rate === null ? 0 : Math.round(c.rate * 100), strong: true })))}</div>
-        <p class="small-note">${esc(statLine)}</p>
-
-      </section>
-    </div>
 
     <section class="far rise" aria-labelledby="far">
       <h2 id="far" class="display display-s">How far we’ve come</h2>
@@ -167,6 +156,18 @@ export function renderToday({ records, histories, members, now, newSinceLastVisi
         return `<div><p class="label">${title}</p><div class="bars">${bars(t[k].map((x) => ({ label: x.label, value: String(x.n), width: Math.round((x.n / top) * 100), strong: true })))}</div></div>`;
       }).join('')}</div>
     </section>` : ''}
+
+    <div class="two-col">
+      <section class="col-wide" aria-labelledby="where">
+        <div class="section-head"><h2 id="where" class="display display-s">Where everything is</h2></div>
+        <div class="bars">${bars(BOARD_STAGES.map((s) => ({ label: s.label, value: String(counts[s.id]), width: Math.round((counts[s.id] / max) * 100), strong: s.id === 'maker' })))}</div>
+        <div class="section-head"><h2 class="display display-s">What is converting</h2></div>
+        <p class="small-note">Enquiry to approved, last 90 days</p>
+        <div class="bars">${bars(conv.map((c) => ({ label: `Segment ${c.segment}`, value: c.rate === null ? 'None yet' : `${Math.round(c.rate * 100)}%`, width: c.rate === null ? 0 : Math.round(c.rate * 100), strong: true })))}</div>
+        <p class="small-note">${esc(statLine)}</p>
+
+      </section>
+    </div>
 
     <section class="sources rise" aria-labelledby="sources">
       <div><p class="label">For marketing</p><h2 id="sources" class="display display-s">Where enquiries came from this month</h2></div>
