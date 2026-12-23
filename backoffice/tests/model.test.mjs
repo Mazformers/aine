@@ -67,7 +67,7 @@ test('conversion by segment, last 90 days', () => {
 });
 
 test('this month: sources and approvals', () => {
-  const recs = [rec({ id: 'a', source: 'instagram', quote_cents: 520000 }), rec({ source: 'instagram' }), rec({ source: 'referral', created_at: '2026-11-20T00:00:00Z' })];
+  const recs = [rec({ id: 'a', source: 'instagram', stage: 'approved', quote_cents: 520000 }), rec({ source: 'instagram' }), rec({ source: 'referral', created_at: '2026-11-20T00:00:00Z' })];
   const src = sourcesThisMonth(recs, now);
   assert.equal(src.find((s) => s.id === 'instagram').n, 2);
   assert.equal(src.find((s) => s.id === 'referral').n, 0);
@@ -76,7 +76,7 @@ test('this month: sources and approvals', () => {
     { enquiry_id: 'a', kind: 'stage', body: 'Moved to Approved', at: '2026-12-11T00:00:00Z' },
     { enquiry_id: 'b', kind: 'stage', body: 'Moved to Approved', at: '2026-11-11T00:00:00Z' },
   ];
-  assert.deepEqual(approvedThisMonth(recs, now, hist), { count: 1, cents: 520000 });
+  assert.deepEqual(approvedThisMonth(recs, now, hist), { count: 1, cents: 520000, unquoted: 0 });
 });
 
 test('commission stats and what people ask for', () => {

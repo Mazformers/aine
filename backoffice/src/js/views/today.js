@@ -26,7 +26,8 @@ export function summaryLine(waiting, fresh) {
   return `${a} ${b}`;
 }
 
-export const pieceLine = (r) => [r.shape, r.setting, r.metal].filter(Boolean).join(' · ') || labelOf(SOURCES, r.source);
+import { pieceLine } from '../model.js';
+export { pieceLine };
 export const initialsFor = (email, members) => members.find((m) => m.email.toLowerCase() === String(email ?? '').toLowerCase())?.initials ?? '·';
 
 const dayLabel = (now) => new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Sydney', weekday: 'long', day: 'numeric', month: 'long' }).format(now);
