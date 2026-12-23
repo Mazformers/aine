@@ -39,7 +39,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
 
   function screen() {
     const s = state.snapshot;
-    const common = { records: s.records, histories: s.histories, members: s.members, now: now() };
+    const common = { records: s.records, histories: s.histories, members: s.members, now: now(), thumbs: s.thumbs ?? {} };
     switch (state.route.name) {
       case 'board': return renderBoard({ ...common, filter: state.filter, me: state.me });
       case 'client': {

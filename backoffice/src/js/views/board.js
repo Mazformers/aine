@@ -13,7 +13,7 @@ const age = (rec, now) => {
 };
 const value = (rec) => formatCents(rec.quote_cents) || rec.guide_range?.replace(/ AUD$/, '') || 'No price yet';
 
-function card(rec, members, now, i) {
+function card(rec, members, now, i, thumbs) {
   const quiet = isQuiet(rec, now);
   const options = BOARD_STAGES.filter((s) => s.id !== rec.stage)
     .map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
@@ -22,6 +22,7 @@ function card(rec, members, now, i) {
         <a class="card-name" href="${href('client', rec.id)}">${esc(rec.client_name)}</a>
         <span class="avatar avatar-small">${esc(initialsFor(rec.owner_email, members))}</span>
       </div>
+      ${thumbs?.[rec.id] ? `<img class="card-cad" src="${esc(thumbs[rec.id])}" alt="" width="240" height="180" loading="lazy">` : ''}
       <p class="card-piece">${esc(pieceLine(rec))}</p>
       <div class="card-foot"><span>${esc(value(rec))}</span><span class="card-age">${esc(age(rec, now))}</span></div>
       <div class="card-move">
@@ -31,7 +32,7 @@ function card(rec, members, now, i) {
     </article>`;
 }
 
-export function renderBoard({ records, members, now, filter = 'all', me }) {
+export function renderBoard({ records, members, now, filter = 'all', me, thumbs = {} }) {
   let shown = records.filter((r) => r.stage !== 'closed');
   if (filter === 'mine') shown = shown.filter((r) => String(r.owner_email ?? '').toLowerCase() === String(me ?? '').toLowerCase());
   if (filter === 'quiet') shown = shown.filter((r) => isQuiet(r, now));
@@ -41,7 +42,7 @@ export function renderBoard({ records, members, now, filter = 'all', me }) {
     const mine = shown.filter((r) => r.stage === s.id);
     return `<section class="column${s.id === 'maker' ? ' column-dark' : ''}" data-stage="${s.id}" aria-label="${esc(s.label)}">
         <div class="column-head"><h2 class="column-title">${esc(s.label)}</h2><span class="column-count">${mine.length}</span></div>
-        ${mine.map((r) => card(r, members, now, i++)).join('')}
+        ${mine.map((r) => card(r, members, now, i++, thumbs)).join('')}
       </section>`;
   }).join('');
 
