@@ -246,7 +246,12 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       }
       case 'delete': {
         const rec = state.snapshot.records.find((r) => r.id === el.dataset.id);
-        act(() => data.deleteEnquiry(el.dataset.id), () => { state.flash = `${rec?.client_name ?? 'The commission'} was deleted.`; location.hash = '#board'; });
+        act(() => data.deleteEnquiry(el.dataset.id), () => {
+          state.flash = `${rec?.client_name ?? 'The commission'} was deleted.`;
+          // Move to the board without a hash change, so this paint (and its message) is the one that shows.
+          history.replaceState(null, '', '#board');
+          state.route = parseRoute('#board');
+        });
         break;
       }
       case 'keep': el.closest('details')?.removeAttribute('open'); break;
