@@ -15,7 +15,6 @@ import { renderClient, notesWithLegacy, SPEC } from './views/client.js';
 import { renderNew, briefToFields } from './views/new.js';
 import { renderClosed } from './views/closed.js';
 import { renderWaitlist, waitlistCsv } from './views/waitlist.js';
-import { renderMarket, marketCsv, csvRows, DEFAULT_PICK } from './views/market.js';
 
 const LAST_VISIT = 'aine.lastVisit';
 
@@ -29,7 +28,7 @@ function writeLastVisit(storage, iso) {
 export function start({ root, client, cache, isOnline = () => navigator.onLine, now = () => new Date(), storage = localStorage, configured = isConfigured(), dataOptions = {} }) {
   const state = {
     route: parseRoute(location.hash), snapshot: null, me: null, member: null,
-    signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '', shownCad: {}, market: null, marketLoading: false, pick: { ...DEFAULT_PICK }, marketFilters: {}, marketDays: 7,
+    signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '', shownCad: {},
     lastVisit: readLastVisit(storage), alerts: { supported: false, on: false },
   };
   writeLastVisit(storage, now().toISOString());
@@ -52,9 +51,6 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'new': return renderNew({ draft: state.draft, members: s.members, me: state.me });
       case 'closed': return renderClosed({ records: s.records });
       case 'waitlist': return renderWaitlist({ waitlist: s.waitlist ?? [] });
-      case 'market':
-        if (!state.market && !s.offline) loadMarket();
-        return renderMarket({ tab: state.route.tab, market: state.market, pick: state.pick, filters: state.marketFilters, days: state.marketDays, now: now(), offline: s.offline && !state.market });
       default: {
         const since = state.lastVisit;
         const newSinceLastVisit = s.records.filter((r) => r.source === 'website' && (!since || r.created_at > since)).length;
@@ -112,22 +108,13 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
   async function act(fn, done, { keep = false } = {}) {
     try {
       state.snapshot = await fn();
-      if (done) await done();
+      if (done) done();
     } catch (err) {
       state.flash = err instanceof OfflineError ? err.message : (err.message || 'That did not save. Please try again.');
     }
     if (keep) keepTyping(paint); else paint();
   }
   const refresh = () => act(() => data.load(), null, { keep: true });
-  // Market data is read on demand, and again after each change to the competitor list.
-  async function loadMarket() {
-    if (state.marketLoading) return;
-    state.marketLoading = true;
-    try { state.market = await data.loadMarket(); } catch (err) { state.flash = err.message; }
-    state.marketLoading = false;
-    if (state.route.name === 'market') keepTyping(paint);
-  }
-  const marketAct = (fn, flash) => act(fn, async () => { state.flash = flash; state.market = await data.loadMarket(); });
   // Alerts need a service worker, a browser that supports them, and the public key in config.js.
   const registration = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('The app is still installing. Try again in a moment.')), 4000))]);
   async function checkAlerts() {
@@ -178,11 +165,6 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     e.preventDefault();
     const id = form.dataset.id;
     switch (form.dataset.form) {
-      case 'add-competitor': {
-        const name = val(form, 'name');
-        return marketAct(() => data.addCompetitor({ name, url: val(form, 'url') }), `${name} added. The first check runs within the hour.`);
-      }
-      case 'market-pick': case 'market-filters': return undefined;
       case 'signin': {
         const email = val(form, 'email');
         auth.sendLink(email, location.href.split('#')[0])
@@ -235,19 +217,6 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
       case 'sync': refresh(); break;
       case 'alerts-on': setAlerts(true); break;
-      case 'pause': marketAct(() => data.setCompetitor(el.dataset.id, { active: false }), 'Paused.'); break;
-      case 'resume': marketAct(() => data.setCompetitor(el.dataset.id, { active: true }), 'Back on the watch list.'); break;
-      case 'check-now': marketAct(() => data.requestCheck(el.dataset.id), 'Check asked for. It runs within the hour.'); break;
-      case 'market-days': state.marketDays = Number(el.dataset.days); keepTyping(paint); break;
-      case 'download-market': {
-        const blob = new Blob([marketCsv(csvRows(state.market, state.marketFilters))], { type: 'text/csv' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = `aine-market-${now().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-        break;
-      }
       case 'alerts-off': setAlerts(false); break;
       case 'download-waitlist': {
         const blob = new Blob([waitlistCsv(state.snapshot?.waitlist ?? [])], { type: 'text/csv' });
@@ -301,14 +270,6 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
   });
 
   root.addEventListener('change', (e) => {
-    const marketForm = e.target.closest('form[data-form="market-pick"], form[data-form="market-filters"]');
-    if (marketForm) {
-      const values = Object.fromEntries(new FormData(marketForm));
-      if (marketForm.dataset.form === 'market-pick') state.pick = { ...state.pick, ...values };
-      else state.marketFilters = Object.fromEntries(Object.entries(values).filter(([, v]) => v));
-      keepTyping(paint);
-      return;
-    }
     const up = e.target.closest('input[data-upload]');
     if (up && up.files?.length) {
       const id = up.dataset.id;
