@@ -62,19 +62,15 @@ test('the README walks through upgrading to 1.5', async () => {
   assert.doesNotMatch(readme, /sb_secret_[A-Za-z0-9]/);
 });
 
-test('the market job runs hourly with read-only rights and its two secrets', async () => {
+test('Market is out of the app and the collector no longer runs on a schedule', async () => {
+  const { renderNav } = await import('../src/js/views/nav.js');
+  const { parseRoute } = await import('../src/js/router.js');
+  const nav = renderNav({ route: { name: 'today' }, member: { email: 'a@b.c', name: 'You' }, members: [], online: true, syncedAt: null });
+  assert.doesNotMatch(nav, /Market/);
+  assert.deepEqual(parseRoute('#market/matrix'), { name: 'today' });
+  const app = await readFile('src/js/app.js', 'utf8');
+  assert.doesNotMatch(app, /market/i);
   const yml = await readFile('../.github/workflows/market.yml', 'utf8');
-  assert.match(yml, /cron: '17 \* \* \* \*'/);
+  assert.doesNotMatch(yml, /schedule:|cron:/);
   assert.match(yml, /workflow_dispatch:/);
-  assert.match(yml, /permissions:\s*\n\s*contents: read/);
-  assert.match(yml, /SUPABASE_URL: \$\{\{ secrets\.SUPABASE_URL \}\}/);
-  assert.match(yml, /SUPABASE_SECRET_KEY: \$\{\{ secrets\.SUPABASE_SECRET_KEY \}\}/);
-  assert.match(yml, /node market\/run\.mjs/);
-  assert.match(yml, /node-version: 22/);
-  assert.doesNotMatch(yml, /sb_secret_|sb_publishable_/);
-});
-
-test('the README explains market watch setup', async () => {
-  const readme = await readFile('README.md', 'utf8');
-  for (const s of ['## Market watch', '0005_market.sql', 'Settings, Secrets and variables, Actions', 'SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'Check now', 'Not collected', 'robots.txt']) assert.ok(readme.includes(s), s);
 });

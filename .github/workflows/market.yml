@@ -1,10 +1,8 @@
 # Market watch: collects competitors' published jewellery for the back office.
-# Runs every hour; each competitor is collected only when due (weekly) or when Check now was pressed.
+# Paused: Market was taken out of the back office. It runs only when started by hand (Actions, Market watch, Run workflow).
 name: Market watch
 
 on:
-  schedule:
-    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:

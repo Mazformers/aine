@@ -175,23 +175,6 @@ export function createData({ client, cache, isOnline, actor, now = () => new Dat
       await must(client.from('enquiries').delete().eq('id', id));
     }),
     fileUrl: (path) => sign(path),
-    // Market watch (0005). Read straight from the database: it is reference data, not kept offline.
-    async loadMarket() {
-      const soft = (q) => Promise.resolve(q).then(({ data, error }) => (error ? [] : data ?? []), () => []);
-      const order = (t, col) => soft(client.from(t).select('*').order(col, { ascending: true }));
-      const [competitors, products, variants, prices, runs] = await Promise.all([
-        order('competitors', 'name'), order('market_products', 'first_seen_at'), order('market_variants', 'last_seen_at'),
-        order('market_prices', 'seen_at'), order('market_runs', 'started_at'),
-      ]);
-      return { competitors, products, variants, prices, runs };
-    },
-    addCompetitor: ({ name, url }) => write(async () => {
-      const clean = String(name ?? '').trim();
-      if (!clean) throw new Error('Give the competitor a name.');
-      await must(client.from('competitors').insert({ name: clean.slice(0, 120), url: originOf(url), check_requested: true }));
-    }),
-    setCompetitor: (id, { active }) => write(() => must(client.from('competitors').update({ active: Boolean(active) }).eq('id', id))),
-    requestCheck: (id) => write(() => must(client.from('competitors').update({ check_requested: true }).eq('id', id))),
     signOutClear: () => cache.clear(),
     cachedIdentity: async () => (await cache.read())?.me ?? null,
   };
@@ -200,15 +183,4 @@ export function createData({ client, cache, isOnline, actor, now = () => new Dat
 /** The newest CAD version of a commission, or null. */
 export function newestCad(files, enquiryId) {
   return (files ?? []).filter((f) => f.enquiry_id === enquiryId && f.kind === 'cad').sort((a, b) => b.version - a.version)[0] ?? null;
-}
-
-/** A competitor's website as its home page: https, lower case, no path. */
-export function originOf(input) {
-  const raw = String(input ?? '').trim();
-  const fail = () => { throw new Error('Enter a website address, for example vyor.com.au'); };
-  if (!raw || /\s/.test(raw)) fail();
-  let u;
-  try { u = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : `https://${raw}`); } catch { fail(); }
-  if (!['http:', 'https:'].includes(u.protocol) || !u.hostname.includes('.')) fail();
-  return `https://${u.hostname.toLowerCase()}`;
 }

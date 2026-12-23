@@ -114,20 +114,11 @@ Alerts reach the phones and computers that turn them on, and email reaches all o
 2. Submit a test brief on the website with test@test.com. Within a minute, phones with alerts on show "New brief", and you all get an email.
 3. Open that test brief, scroll to **Delete this commission**, and delete it.
 
-## Market watch
+## Market watch (paused)
 
-Market watch collects competitors' published rings, bracelets, earrings and necklaces every week and shows them in the back office under **Market**: a pricing matrix beside AÏNE's guide price, what changed, every product, and the competitor list. It collects slowly, obeys each site's robots.txt, and keeps names, prices and links only, never photos.
+Market watch has been taken out of the back office. Its collector (`market/`) and the database tables from `0005_market.sql` and `0006_market_job.sql` are kept, with anything already collected, so it can come back. The GitHub job no longer runs on a schedule; it runs only if started by hand from **Actions, Market watch, Run workflow**.
 
-### Set it up (about 10 minutes, once)
-
-1. In Supabase, open **SQL Editor** and run the whole of `supabase/migrations/0005_market.sql`, then the whole of `0006_market_job.sql` (it lets the collector write to the market tables).
-2. In Supabase, open **Settings, API Keys** and copy a **secret key** (it starts `sb_secret_`). Paste it only into GitHub in the next step, never into chat or code.
-3. In GitHub, open the aine repository, then **Settings, Secrets and variables, Actions, New repository secret**, and add two secrets:
-   - `SUPABASE_URL`: your project URL, `https://ttbjmhozdrvnxlyqopfd.supabase.co`
-   - `SUPABASE_SECRET_KEY`: the secret key from step 2
-4. In the back office, open **Market, Competitors** and add each competitor by name and website. Each new one is checked within the hour.
-
-### How it behaves
+## How it behaves
 
 - The job runs every hour and collects a competitor when it has not been checked for 7 days, or when someone pressed **Check now**.
 - **Not collected** means the site asked crawlers to stay away (robots.txt), prices in another currency, or publishes no product data. It is left alone.
