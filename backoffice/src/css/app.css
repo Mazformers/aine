@@ -252,3 +252,24 @@ details.panel form { display: flex; flex-direction: column; gap: 14px; margin-to
   .closed-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 .waitlist-actions { display: flex; gap: 12px; }
+
+/* 1.5: CAD on the commission */
+.client-cad { flex: 0 1 440px; margin: 0; }
+.cad-main { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--linen); box-shadow: 0 24px 60px rgba(0, 0, 0, .28); }
+.cad-caption { margin-top: 10px; font-size: 16px; color: var(--linen); }
+.cad-versions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cad-version { min-width: 48px; min-height: 40px; padding: 0 12px; border: 1px solid rgba(248, 244, 238, .45); background: transparent; color: var(--cream); font-family: var(--body); font-size: 16px; font-weight: 600; cursor: pointer; }
+.cad-version.is-shown { background: var(--cream); color: var(--black); border-color: var(--cream); }
+.cad-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin-top: 14px; }
+.client-ring .cad-actions { justify-content: center; }
+.file-button { position: relative; cursor: pointer; }
+.file-button:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
+.as-written { font-style: italic; color: var(--cocoa); }
+.report-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
+.spec-fields { border: 0; padding: 0; margin: 8px 0 0; display: contents; }
+.panel-danger summary { color: var(--rust); }
+.danger-line { margin: 14px 0; font-size: 18px; line-height: 1.5; }
+.danger-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-danger { background: var(--rust); border-color: var(--rust); color: var(--cream); }
+.btn-danger:hover { background: #8E4530; }
+.is-offline .file-button { opacity: .5; pointer-events: none; }

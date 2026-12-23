@@ -10,7 +10,7 @@ import { renderSignIn, renderNoAccess, renderNotConfigured, renderOfflineEmpty }
 import { renderNav } from './views/nav.js';
 import { renderToday } from './views/today.js';
 import { renderBoard, attachDrag } from './views/board.js';
-import { renderClient } from './views/client.js';
+import { renderClient, notesWithLegacy, SPEC } from './views/client.js';
 import { renderNew } from './views/new.js';
 import { renderClosed } from './views/closed.js';
 import { renderWaitlist, waitlistCsv } from './views/waitlist.js';
@@ -24,15 +24,15 @@ function writeLastVisit(storage, iso) {
   try { storage.setItem(LAST_VISIT, iso); } catch { /* private mode: the glow just shows every time */ }
 }
 
-export function start({ root, client, cache, isOnline = () => navigator.onLine, now = () => new Date(), storage = localStorage, configured = isConfigured() }) {
+export function start({ root, client, cache, isOnline = () => navigator.onLine, now = () => new Date(), storage = localStorage, configured = isConfigured(), dataOptions = {} }) {
   const state = {
     route: parseRoute(location.hash), snapshot: null, me: null, member: null,
-    signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '',
+    signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '', shownCad: {},
     lastVisit: readLastVisit(storage),
   };
   writeLastVisit(storage, now().toISOString());
 
-  const data = createData({ client, cache, isOnline, actor: () => state.me, now });
+  const data = createData({ client, cache, isOnline, actor: () => state.me, now, ...dataOptions });
   const auth = createAuth(client, { onSignOut: () => data.signOutClear() });
 
   const setOfflineClass = () => document.body.classList.toggle('is-offline', !isOnline());
@@ -45,7 +45,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'client': {
         const rec = s.records.find((r) => r.id === state.route.id);
         if (!rec) return '<section class="page"><h1 class="display">That record could not be found.</h1><p><a class="link" href="#board">Back to the board</a></p></section>';
-        return renderClient({ rec, history: s.histories.filter((h) => h.enquiry_id === rec.id), members: s.members, now: now() });
+        return renderClient({ rec, history: s.histories.filter((h) => h.enquiry_id === rec.id), members: s.members, now: now(), files: s.files ?? [], thumb: s.thumbs?.[rec.id], shownVersion: state.shownCad[rec.id] });
       }
       case 'new': return renderNew({ draft: state.draft, members: s.members, me: state.me });
       case 'closed': return renderClosed({ records: s.records });
@@ -95,6 +95,12 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       });
     }
     if (state.route.name === 'board') attachDrag(root, (id, to) => act(() => data.moveStage(id, to)));
+    if (!s.offline && isOnline()) {
+      // The full-size CAD needs a short-lived signed link; the thumbnail shows until it arrives.
+      root.querySelectorAll('img[data-cad-path]').forEach((img) => {
+        data.fileUrl(img.dataset.cadPath).then((url) => { img.src = url; }).catch(() => {});
+      });
+    }
     state.flash = '';
   }
 
@@ -157,10 +163,17 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'payment': return act(() => data.recordPayment(id, val(form, 'kind'), cents(val(form, 'amount')), val(form, 'on')));
       case 'details': {
         const fields = {};
+        const legacy = [];
         for (const el of form.elements) {
           if (!el.name) continue;
           const v = el.value.trim();
-          fields[el.name] = el.dataset.cents !== undefined ? cents(v) : (v || null);
+          if (el.dataset.number !== undefined) fields[el.name] = v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+          else fields[el.name] = el.dataset.cents !== undefined ? cents(v) : (v || null);
+          if (el.dataset.legacy && !v) legacy.push([SPEC.find(([f]) => f === el.name)?.[1] ?? el.name, el.dataset.legacy]);
+        }
+        if (legacy.length) {
+          const rec = state.snapshot.records.find((r) => r.id === id);
+          fields.notes = notesWithLegacy(rec?.notes, legacy);
         }
         return act(() => data.update(id, fields));
       }
@@ -191,6 +204,29 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         break;
       }
+      case 'show-cad': state.shownCad[state.route.id] = Number(el.dataset.version); keepTyping(paint); break;
+      case 'remove-file': {
+        const file = (state.snapshot.files ?? []).find((f) => f.id === el.dataset.file);
+        if (!file) break;
+        const what = file.kind === 'report' ? 'the grading report' : `CAD V${file.version}`;
+        if (!window.confirm(`Remove ${what}? This cannot be undone.`)) break;
+        if (file.kind === 'cad') delete state.shownCad[file.enquiry_id];
+        act(() => data.removeFile(file), () => { state.flash = `Removed ${what}.`; });
+        break;
+      }
+      case 'open-file': {
+        const win = window.open('', '_blank');
+        data.fileUrl(el.dataset.path)
+          .then((url) => { if (win) { win.opener = null; win.location = url; } else location.href = url; })
+          .catch((err) => { win?.close(); state.flash = err.message; paint(); });
+        break;
+      }
+      case 'delete': {
+        const rec = state.snapshot.records.find((r) => r.id === el.dataset.id);
+        act(() => data.deleteEnquiry(el.dataset.id), () => { state.flash = `${rec?.client_name ?? 'The commission'} was deleted.`; location.hash = '#board'; });
+        break;
+      }
+      case 'keep': el.closest('details')?.removeAttribute('open'); break;
       case 'focus-contact': { const f = root.querySelector('#contact-note'); f?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); f?.focus({ preventScroll: true }); break; }
     }
   });
@@ -206,6 +242,18 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
   });
 
   root.addEventListener('change', (e) => {
+    const up = e.target.closest('input[data-upload]');
+    if (up && up.files?.length) {
+      const id = up.dataset.id;
+      const list = [...up.files];
+      state.flash = up.dataset.upload === 'cad' ? `Adding ${list.length === 1 ? 'the CAD' : `${list.length} CAD versions`}…` : 'Adding the report…';
+      paint();
+      if (up.dataset.upload === 'cad') {
+        delete state.shownCad[id];
+        act(() => data.uploadCad(id, list), () => { state.flash = list.length === 1 ? 'CAD added.' : `${list.length} CAD versions added.`; });
+      } else act(() => data.addReport(id, list[0]), () => { state.flash = 'Grading report added.'; });
+      return;
+    }
     if (e.target.matches('select[data-move]') && e.target.value) act(() => data.moveStage(e.target.dataset.move, e.target.value));
   });
 
