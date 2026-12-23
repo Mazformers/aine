@@ -89,12 +89,12 @@ The commission's brief becomes these fields. Every one is optional. Options are 
 | Basket (head) | Basket, Cathedral, Trellis, Tulip, Peg head, Bezel cup |
 | Band | Plain, Pavé, Half pavé, Split shank, Knife edge, Twist |
 | Band width | a number in millimetres, one decimal |
-| Metal | 9ct, 10ct, 14ct and 18ct in yellow, white and rose gold, and Platinum |
+| Metal | 10K, 14K and 18K gold, each in yellow, rose and white, and Platinum (the website builder's list) |
 | Ring size | Australian letters A to Z with half sizes (A, A½, B ... Z) |
 
 Kept as free text: Wears now, Date, Notes, Guide shown.
 
-Briefs from the website arrive as the builder's labels ("Oval", "Halo", "18K yellow gold"). `submit_brief` keeps storing them as now; the back office maps each to its option id when it reads them (case-insensitive label match; "18K" matches "18ct"). Anything that does not match is kept and shown as "As written: …" under the field, so nothing is lost, until someone picks an option.
+Briefs from the website arrive as the builder's labels ("Oval", "Halo", "18K yellow gold"). `submit_brief` keeps storing them as now; the back office maps each to its option id when it reads them (case-insensitive label match). Anything that does not match is kept and shown as "As written: …" under the field, so nothing is lost, until someone picks an option.
 
 Existing commissions are converted the same way by a one-off migration: matching text becomes the option id; anything else moves into Notes with a line saying where it came from.
 
@@ -114,7 +114,7 @@ Top to bottom:
 
 1. Date, greeting and the one-line summary, as now.
 2. **Needs you**: the existing rules (new brief, quiet for 5 days, next step due, balance due) plus "Maker due in N days" when `maker_due_on` is within 7 days. Each line has the commission's thumbnail.
-3. **In progress**: one card per live commission, newest activity first. Each card: the latest CAD thumbnail (the ring drawing if none), name, the piece in a line ("Oval · Halo · 18ct yellow"), a progress bar through the board stages with the stage named, the most recent history line with how long ago, and the next step with its owner's initials. Tapping opens the commission.
+3. **In progress**: one card per live commission, newest activity first. Each card: the latest CAD thumbnail (the ring drawing if none), name, the piece in a line ("Oval · Halo · 18K yellow gold"), a progress bar through the board stages with the stage named, the most recent history line with how long ago, and the next step with its owner's initials. Tapping opens the commission.
 4. **How far we've come**: since the first record, commissions approved, their total value, and pieces delivered; plus this month's approved count and value (the fixed figure).
 5. **Trends**, as in section 2.
 6. The existing numbers (conversion by segment, sources this month, average commission and margin) stay below, unchanged.
