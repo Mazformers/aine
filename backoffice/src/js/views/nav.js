@@ -1,4 +1,8 @@
 import { esc } from '../html.js';
+import { displayName } from '../model.js';
+
+export const VERSION = '1.5';
+const TABS = [['today', 'Today'], ['board', 'Board'], ['new', 'New'], ['closed', 'Closed'], ['waitlist', 'Waiting list']];
 
 const LINKS = [
   ['today', 'Today'],
@@ -21,8 +25,12 @@ export function renderNav({ route, member, members, online, syncedAt }) {
       <p class="nav-note">${online ? (synced ? `Synced ${esc(synced)}` : '') : 'Offline'}</p>
     </div>
     <div class="nav-people">
-      ${members.map((m) => `<div class="person${member && m.email === member.email ? ' person-me' : ''}"><span class="avatar avatar-dark">${esc(m.initials)}</span>${esc(m.name)}</div>`).join('')}
+      ${members.map((m) => `<div class="person${member && m.email === member.email ? ' person-me' : ''}"><span class="avatar avatar-dark">${esc(m.initials)}</span>${esc(displayName(m))}</div>`).join('')}
       <button type="button" class="link-button link-light" data-action="sign-out">Sign out</button>
+      <p class="nav-version">Version ${VERSION}</p>
     </div>
+  </nav>
+  <nav class="tabbar" aria-label="Sections">
+    ${TABS.map(([id, label]) => `<a class="tab" href="#${id}"${current === id ? ' aria-current="page"' : ''}${id === 'new' ? ' data-write' : ''}>${label}</a>`).join('')}
   </nav>`;
 }
