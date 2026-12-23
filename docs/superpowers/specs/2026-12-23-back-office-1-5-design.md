@@ -77,7 +77,7 @@ The commission's brief becomes these fields. Every one is optional. Options are 
 | Field | Options |
 | --- | --- |
 | Diamond type | Laboratory-grown, Natural |
-| Shape | Round, Oval, Emerald, Pear, Cushion, Radiant, Princess, Marquise, Asscher, Heart (the website builder's list) |
+| Shape | Round, Oval, Emerald, Pear, Cushion, Elongated cushion, Radiant, Princess, Marquise, Asscher, Heart, Old mine, Old European, Hexagon, Kite, Trillion, Baguette (the website builder's ten, plus seven more) |
 | Size asked for | Under 1 carat, 1 to 1.5, 1.5 to 2, 2 to 3, 3 and above (the builder's ranges) |
 | Carat | a number, two decimals |
 | Colour | D, E, F, G, H, I, J, K |
@@ -85,12 +85,16 @@ The commission's brief becomes these fields. Every one is optional. Options are 
 | Cut | Excellent, Very good, Good, Not graded |
 | Grading report number | text |
 | Setting | Solitaire, Hidden halo, Halo, Three stone, Bezel, Toi et moi, Cluster |
+| Side stone shape | the same shape list |
+| Side stones | a number (how many side or accent stones, not counting pavé) |
 | Claws | 4 claw, 6 claw, Double claw, Compass claw, Bezel |
 | Basket (head) | Basket, Cathedral, Trellis, Tulip, Peg head, Bezel cup |
 | Band | Plain, Pavé, Half pavé, Split shank, Knife edge, Twist |
 | Band width | a number in millimetres, one decimal |
 | Metal | 10K, 14K and 18K gold, each in yellow, rose and white, and Platinum (the website builder's list) |
 | Ring size | Australian letters A to Z with half sizes (A, A½, B ... Z) |
+
+The two side stone fields show for every setting but matter most for three stone, toi et moi and cluster. For a toi et moi, the second main stone is recorded as the side stone, with a count of 1.
 
 Kept as free text: Wears now, Date, Notes, Guide shown.
 
