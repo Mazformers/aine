@@ -1,5 +1,6 @@
 // Starts the back office: sign-in, the member check, offline state, and the screens.
-import { SUPABASE_URL, SUPABASE_ANON_KEY, isConfigured } from './config.js';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, VAPID_PUBLIC_KEY, isConfigured } from './config.js';
+import { pushSupported, subscribe, unsubscribe, alertsOn } from './push.js';
 import { createAuth } from './auth.js';
 import { createCache } from './cache.js';
 import { createData, OfflineError, OfflineEmptyError } from './data.js';
@@ -28,7 +29,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
   const state = {
     route: parseRoute(location.hash), snapshot: null, me: null, member: null,
     signin: { sent: false, email: '', error: '' }, filter: 'all', draft: {}, flash: '', shownCad: {},
-    lastVisit: readLastVisit(storage),
+    lastVisit: readLastVisit(storage), alerts: { supported: false, on: false },
   };
   writeLastVisit(storage, now().toISOString());
 
@@ -86,7 +87,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       ? `<p class="offline-banner" role="status">Offline. Showing records from ${esc(new Date(s.syncedAt).toLocaleString('en-AU', { dateStyle: 'medium', timeStyle: 'short' }))}.</p>`
       : '';
     const flash = state.flash ? `<p class="flash" role="status">${esc(state.flash)}</p>` : '';
-    root.innerHTML = `<div class="shell">${renderNav({ route: state.route, member: state.member, members: s.members, online: !s.offline, syncedAt: s.syncedAt })}
+    root.innerHTML = `<div class="shell">${renderNav({ route: state.route, member: state.member, members: s.members, online: !s.offline, syncedAt: s.syncedAt, alerts: state.alerts })}
       <main class="main" id="main">${banner}${flash}${screen()}</main></div>`;
     if (s.offline || !isOnline()) {
       root.querySelectorAll('[data-write]').forEach((el) => {
@@ -114,6 +115,25 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     if (keep) keepTyping(paint); else paint();
   }
   const refresh = () => act(() => data.load(), null, { keep: true });
+  // Alerts need a service worker, a browser that supports them, and the public key in config.js.
+  const registration = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('The app is still installing. Try again in a moment.')), 4000))]);
+  async function checkAlerts() {
+    if (!VAPID_PUBLIC_KEY || typeof window === 'undefined' || !pushSupported(window)) return;
+    try { state.alerts = { supported: true, on: await alertsOn(await registration()) }; } catch { state.alerts = { supported: true, on: false }; }
+    keepTyping(paint);
+  }
+  async function setAlerts(on) {
+    try {
+      const reg = await registration();
+      if (on) await subscribe({ registration: reg, client, me: state.me, key: VAPID_PUBLIC_KEY });
+      else await unsubscribe({ registration: reg, client });
+      state.alerts = { supported: true, on };
+      state.flash = on ? 'Alerts are on for this device.' : 'Alerts are off for this device.';
+    } catch (err) {
+      state.flash = err.message || 'Alerts could not be changed.';
+    }
+    keepTyping(paint);
+  }
   const onSignInScreen = () => Boolean(root.querySelector('[data-form="signin"], [data-form="code"]'));
 
   async function boot() {
@@ -133,6 +153,7 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
     state.member = auth.memberFor(state.me, state.snapshot.members);
     if (!state.member) { await data.signOutClear(); root.innerHTML = renderNoAccess(state.me); return; }
     paint();
+    checkAlerts();
   }
 
   const val = (form, name) => (form.elements[name]?.value ?? '').trim();
@@ -195,6 +216,8 @@ export function start({ root, client, cache, isOnline = () => navigator.onLine, 
       case 'sign-out': auth.signOut().then(() => { state.snapshot = null; state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); }); break;
       case 'signin-again': state.signin = { sent: false, email: '', error: '' }; root.innerHTML = renderSignIn(state.signin); break;
       case 'sync': refresh(); break;
+      case 'alerts-on': setAlerts(true); break;
+      case 'alerts-off': setAlerts(false); break;
       case 'download-waitlist': {
         const blob = new Blob([waitlistCsv(state.snapshot?.waitlist ?? [])], { type: 'text/csv' });
         const a = document.createElement('a');

@@ -12,7 +12,7 @@ const LINKS = [
   ['waitlist', 'Waiting list'],
 ];
 
-export function renderNav({ route, member, members, online, syncedAt }) {
+export function renderNav({ route, member, members, online, syncedAt, alerts = { supported: false, on: false } }) {
   const current = route.name === 'client' ? 'board' : route.name;
   const synced = syncedAt ? new Date(syncedAt).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) : '';
   return `<nav class="nav" aria-label="Back office">
@@ -23,6 +23,9 @@ export function renderNav({ route, member, members, online, syncedAt }) {
     <div class="nav-sync">
       <button type="button" class="btn btn-ghost" data-action="sync" data-write>Sync now</button>
       <p class="nav-note">${online ? (synced ? `Synced ${esc(synced)}` : '') : 'Offline'}</p>
+      ${alerts.supported ? (alerts.on
+        ? '<button type="button" class="link-button link-light alerts" data-action="alerts-off" data-write aria-pressed="true">Alerts on</button>'
+        : '<button type="button" class="link-button link-light alerts" data-action="alerts-on" data-write aria-pressed="false">Turn on alerts</button>') : ''}
     </div>
     <div class="nav-people">
       ${members.map((m) => `<div class="person${member && m.email === member.email ? ' person-me' : ''}"><span class="avatar avatar-dark">${esc(m.initials)}</span>${esc(displayName(m))}</div>`).join('')}
