@@ -75,6 +75,12 @@ Open it, enter your email, and type the code from the email. You stay signed in 
 - **Free projects** can be paused after a week with no activity. Opening the app regularly prevents it; a paused project is restored from the dashboard.
 - Run the Security Advisor again after any change to the database.
 
+## Photos from the website's enquiry form
+
+The enquiry form on aineandco.com lets a client attach one photo of a ring they love. It shows on their commission under **Their brief**, as **Open the photo they sent**.
+
+Once, before the form goes live: open **SQL Editor**, paste the whole of `supabase/migrations/0007_enquiry_photo.sql`, and run it. Then run **Advisors, Security Advisor**. It may mention that anyone can add a file to `commission-files`. That is intended and limited: the public can only add a JPEG under `inspiration/`, and cannot open, list, change or remove any file.
+
 ## Upgrading to 1.5
 
 Version 1.5 adds CAD versions and grading reports on each commission, pick lists for the stone and setting, deleting a duplicate, the new Today screen, a bottom menu on phones, a limit on the website's two forms, and new-brief alerts. Do these in order. Steps 1 and 2 must be done before the new version is published, or saving details will fail.

@@ -99,6 +99,7 @@ export function renderClient({ rec, history, members, now, files = [], thumb, sh
   const mine = files.filter((f) => f.enquiry_id === rec.id);
   const cads = mine.filter((f) => f.kind === 'cad').sort((a, b) => b.version - a.version);
   const report = mine.filter((f) => f.kind === 'report').sort((a, b) => (a.uploaded_at < b.uploaded_at ? 1 : -1))[0];
+  const photo = mine.filter((f) => f.kind === 'inspiration').sort((a, b) => (a.uploaded_at < b.uploaded_at ? 1 : -1))[0];
   const next = rec.stage === 'closed' ? null : nextStage(rec.stage);
   const facts = [pieceLine(rec), formatCents(rec.quote_cents) && `quoted ${formatCents(rec.quote_cents)}`, rec.segment && `Segment ${rec.segment}`, labelOf(SOURCES, rec.source)].filter(Boolean);
   const briefRows = BRIEF.filter(([k]) => rec[k]);
@@ -152,7 +153,8 @@ export function renderClient({ rec, history, members, now, files = [], thumb, sh
         ${specPanel(rec, report)}
         <section class="panel" aria-labelledby="brief">
           <h2 id="brief" class="display display-s">Their brief</h2>
-          ${briefRows.length ? `<dl class="facts">${briefRows.map(([k, l]) => `<dt>${l}</dt><dd>${esc(rec[k])}</dd>`).join('')}</dl>` : '<p class="quiet-note">No brief yet.</p>'}
+          ${briefRows.length ? `<dl class="facts">${briefRows.map(([k, l]) => `<dt>${l}</dt><dd>${esc(rec[k])}</dd>`).join('')}</dl>` : photo ? '' : '<p class="quiet-note">No brief yet.</p>'}
+          ${photo ? `<button type="button" class="btn btn-outline" data-action="open-file" data-path="${esc(photo.path)}">Open the photo they sent</button>` : ''}
         </section>
         <section class="panel" aria-labelledby="money">
           <h2 id="money" class="display display-s">Money</h2>

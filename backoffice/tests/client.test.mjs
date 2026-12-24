@@ -89,3 +89,11 @@ test('Log a contact stays on the record', () => {
   for (const [, h] of html.matchAll(/href="(#[^"]*)"/g)) assert.match(h, /^#(today|board|new|closed|client\/.+)$/, `${h} would leave the record`);
   assert.match(html, /data-action="focus-contact"/);
 });
+
+test('a photo the client sent opens from their brief', () => {
+  const files = [{ id: 'f9', enquiry_id: 'p1', kind: 'inspiration', path: 'inspiration/abc.jpg', uploaded_at: '2026-12-11T00:00:00Z' }];
+  const html = renderClient({ rec: base, history, members, now, files });
+  assert.match(html, /id="brief"[\s\S]*data-action="open-file" data-path="inspiration\/abc\.jpg">Open the photo they sent</);
+  assert.doesNotMatch(html, /No brief yet/);
+  assert.doesNotMatch(renderClient({ rec: base, history, members, now }), /photo they sent/);
+});
