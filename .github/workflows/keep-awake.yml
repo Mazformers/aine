@@ -1,6 +1,7 @@
 # Keeps the Supabase project awake. On the Free plan Supabase pauses a project after a week
 # with too little database activity, which would stop the website's enquiry form and the back office.
-# One small read a day is enough. Harmless on a paid plan, which never pauses.
+# One small read a day is enough. It reads the competitors table because the server key is
+# deliberately given no access to client enquiries (see migration 0006). Harmless on a paid plan, which never pauses.
 name: Keep the database awake
 
 on:
@@ -23,6 +24,6 @@ jobs:
         run: |
           status=$(curl -sS -o /dev/null -w '%{http_code}' \
             -H "apikey: $SUPABASE_SECRET_KEY" \
-            "$SUPABASE_URL/rest/v1/enquiries?select=id&limit=1")
+            "$SUPABASE_URL/rest/v1/competitors?select=id&limit=1")
           echo "Supabase answered $status"
           test "$status" = "200"
